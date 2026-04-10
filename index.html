@@ -321,7 +321,7 @@
             width: 100%;
         }
         
-        /* POP UP NOTIFIKASI KONFIRMASI SEWA */
+        /* NOTIFIKASI POPUP */
         .notification-popup {
             position: fixed;
             bottom: 100px;
@@ -865,7 +865,6 @@
             color: #ffd700;
         }
         
-        /* Status Badge */
         .status-badge {
             display: inline-block;
             padding: 2px 8px;
@@ -1093,18 +1092,33 @@
         firebase.initializeApp(firebaseConfig);
         const database = firebase.database();
         
-        // ==================== TELEGRAM BOT ====================
+        // ==================== TELEGRAM BOT (FIX) ====================
         const TELEGRAM_BOT_TOKEN = '8352764997:AAEP5JE2llOvuoNFoJvDlATOl2Mrzo4VZ-M';
-        const TELEGRAM_CHAT_ID = '8352764997';
+        const TELEGRAM_CHAT_ID = '7966336512';  // Chat ID yang sudah berhasil
         
         async function sendToTelegram(message) {
             try {
-                await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+                const response = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text: message, parse_mode: 'HTML' })
+                    body: JSON.stringify({
+                        chat_id: TELEGRAM_CHAT_ID,
+                        text: message,
+                        parse_mode: 'HTML'
+                    })
                 });
-            } catch (error) { console.error('Telegram error:', error); }
+                const result = await response.json();
+                if (result.ok) {
+                    console.log('✅ Pesan terkirim ke Telegram');
+                    return true;
+                } else {
+                    console.error('❌ Gagal kirim:', result);
+                    return false;
+                }
+            } catch (error) {
+                console.error('Error koneksi Telegram:', error);
+                return false;
+            }
         }
         
         // ==================== VARIABLES ====================
@@ -1124,6 +1138,7 @@
         
         localStorage.setItem("deviceId", currentDeviceId);
         
+        // ZAKI STORE API
         const ZAKI_API_URL = 'https://qris.zakki.store/topup';
         const ZAKI_CHECK_URL = 'https://qris.zakki.store/cektopup';
         const ZAKI_TOKEN = '13db95d8e39ea2';
@@ -1153,12 +1168,11 @@
         function listenSewaConfirmation() {
             database.ref('sewa_orders').orderByChild('userId').equalTo(currentUserId).on('child_added', (snapshot) => {
                 const order = snapshot.val();
-                if (order.status === 'success' && order.confirmationMessage) {
+                if (order.status === 'success' && order.confirmationMessage && !order.confirmationShown) {
                     showNotificationPopup('✅ Pesanan Disetujui!', order.confirmationMessage, 'success');
-                    // Hapus notifikasi setelah ditampilkan agar tidak muncul lagi
                     database.ref(`sewa_orders/${snapshot.key}`).update({ confirmationShown: true });
-                } else if (order.status === 'rejected' && order.rejectionMessage) {
-                    showNotificationPopup('❌ Pesanan Ditolak', order.rejectionMessage, 'error');
+                } else if (order.status === 'rejected' && order.confirmationMessage && !order.confirmationShown) {
+                    showNotificationPopup('❌ Pesanan Ditolak', order.confirmationMessage, 'error');
                     database.ref(`sewa_orders/${snapshot.key}`).update({ confirmationShown: true });
                 }
             });
@@ -1343,7 +1357,7 @@
                 snapshot.forEach((child) => { if (child.val().password === password) { userId = child.key; userData = child.val(); } });
                 if (!userId) { showError("Password salah!"); hideLoading(); return; }
                 if (userData.isBanned) { showError("Akun telah diblokir!"); hideLoading(); return; }
-                if (userData.deviceId && userData.deviceId !== currentDeviceId) { showError("Akun aktif di perangkat lain!"); hideLoading(); return; }
+                if (userData.deviceId && userData.deviceId !== currentDeviceId) { showError("Akun aktif di perangkat lain! Tidak bisa login dari perangkat berbeda."); hideLoading(); return; }
                 await usersRef.child(userId).update({ deviceId: currentDeviceId, loginAt: new Date().toISOString() });
                 localStorage.setItem("currentUserId", userId); localStorage.setItem("currentUsername", username);
                 hideLoading(); location.reload();
@@ -1461,7 +1475,7 @@
                             const telegramMessage = `🔔 *PESANAN SEWA BARU* 🔔\n\n👤 *Username:* ${currentUsername}\n📦 *Produk:* ${pendingProduct.name}\n💰 *Harga:* Rp ${pendingProduct.price}\n📱 *No WA:* ${pendingSewaData.waNumber}\n🔗 *Link Group:* ${pendingSewaData.waLink}\n🆔 *ID Transaksi:* ${transactionId}\n⏰ *Waktu:* ${new Date().toLocaleString()}`;
                             await sendToTelegram(telegramMessage);
                             
-                            // Simpan ke database
+                            // Simpan ke database sewa_orders
                             await database.ref('sewa_orders').push({
                                 userId: currentUserId,
                                 username: currentUsername,
