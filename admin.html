@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Login | RayyxPrimze Store</title>
+    <title>Admin Panel | RayyxPrimze Store</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     
@@ -99,7 +99,7 @@
             display: block;
         }
         
-        /* Admin Panel (setelah login) */
+        /* Admin Panel */
         .admin-container {
             max-width: 1300px;
             margin: 0 auto;
@@ -242,6 +242,8 @@
         }
         
         .order-item.pending { border-left: 4px solid #ffc107; }
+        .order-item.success { border-left: 4px solid #28a745; }
+        .order-item.rejected { border-left: 4px solid #dc3545; }
         
         .badge {
             display: inline-block;
@@ -466,6 +468,15 @@
             width: 100%;
             margin-bottom: 10px;
         }
+        
+        .device-item {
+            font-size: 0.7rem;
+            font-family: monospace;
+            background: rgba(0,0,0,0.3);
+            padding: 4px 8px;
+            border-radius: 12px;
+            margin-top: 4px;
+        }
     </style>
 </head>
 <body>
@@ -487,12 +498,12 @@
         </div>
     </div>
     
-    <!-- ADMIN PANEL (hidden until login) -->
+    <!-- ADMIN PANEL -->
     <div id="adminPanel" style="display: none;">
         <div class="admin-container">
             <div class="admin-header">
                 <h1><i class="fas fa-user-shield"></i> Admin Panel RayyxPrimze</h1>
-                <p>Kelola Semua Aspek Web Store | Konfirmasi Sewa | Kirim Pesan ke User</p>
+                <p>Kelola Semua Aspek Web Store | Konfirmasi Sewa | Hapus Device | Kirim Pesan</p>
                 <button class="logout-btn" onclick="handleLogout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
             </div>
             
@@ -514,7 +525,7 @@
                 <div class="tab-btn" data-tab="orders">📋 Pesanan Sewa</div>
                 <div class="tab-btn" data-tab="livechat">💬 Live Chat Room</div>
                 <div class="tab-btn" data-tab="chatowner">👨‍💼 Chat Owner</div>
-                <div class="tab-btn" data-tab="users">👥 User</div>
+                <div class="tab-btn" data-tab="users">👥 User & Device</div>
                 <div class="tab-btn" data-tab="transactions">📜 Riwayat</div>
             </div>
             
@@ -531,7 +542,7 @@
                 </div>
                 
                 <div class="section">
-                    <h3><i class="fas fa-images"></i> Thumbnail Slider (Otomatis Geser)</h3>
+                    <h3><i class="fas fa-images"></i> Thumbnail Slider</h3>
                     <div id="slidesList" style="margin-bottom: 15px;"></div>
                     <div class="grid-2">
                         <div>
@@ -546,20 +557,20 @@
                     <h3><i class="fas fa-palette"></i> Warna & Background</h3>
                     <div class="grid-2">
                         <div>
-                            <div class="form-group"><label>Warna Aksen (Tombol, Border)</label><input type="color" id="accentColor" value="#FFD700"></div>
+                            <div class="form-group"><label>Warna Aksen</label><input type="color" id="accentColor" value="#FFD700"></div>
                             <div class="form-group"><label>Warna Sekunder</label><input type="color" id="accentSecondary" value="#FF8C00"></div>
                             <button class="btn-primary" onclick="saveAppearance()">💾 Simpan Warna</button>
                         </div>
                         <div>
                             <div class="form-group"><label>Tipe Background</label><select id="bgType"><option value="video">Video</option><option value="image">Gambar</option></select></div>
-                            <div class="form-group"><input type="text" id="bgUrl" placeholder="URL Background (Video/Gambar)"></div>
+                            <div class="form-group"><input type="text" id="bgUrl" placeholder="URL Background"></div>
                             <button class="btn-primary" onclick="saveBackground()">💾 Simpan Background</button>
                         </div>
                     </div>
                 </div>
             </div>
             
-            <!-- TAB POPUP IKLAN -->
+            <!-- TAB POPUP -->
             <div id="tab-popup" class="tab-pane">
                 <div class="section">
                     <h3><i class="fas fa-window-popup"></i> Pengaturan Pop-up Iklan</h3>
@@ -573,13 +584,11 @@
                             <button class="btn-primary" onclick="savePopupSettings()">💾 Simpan Pop-up</button>
                         </div>
                         <div style="background: #1a1a3a; border-radius: 24px; padding: 20px; text-align: center;">
-                            <div style="font-size: 12px; color:#ffd700;">PREVIEW POP-UP</div>
-                            <div style="margin-top: 15px;">
-                                <div style="width: 50px; height: 50px; background:#25D366; border-radius: 50%; margin: 0 auto 10px;"><i class="fab fa-whatsapp" style="color:white; font-size: 24px; line-height: 50px;"></i></div>
-                                <div style="font-weight: 800;" id="previewTitle">Channel WhatsApp</div>
-                                <div style="font-size: 11px; opacity: 0.8; margin: 10px 0;" id="previewDesc">Gabung ke Channel WhatsApp kami sekarang!</div>
-                                <button style="background:#25D366; border:none; padding: 8px 16px; border-radius: 30px; color:white;" id="previewBtn">Gabung Channel</button>
-                            </div>
+                            <div style="font-size:12px;color:#ffd700;">PREVIEW</div>
+                            <div style="margin-top:15px;"><div style="width:50px;height:50px;background:#25D366;border-radius:50%;margin:0 auto 10px;"><i class="fab fa-whatsapp" style="color:white;font-size:24px;line-height:50px;"></i></div>
+                            <div style="font-weight:800;" id="previewTitle">Channel WhatsApp</div>
+                            <div style="font-size:11px;opacity:0.8;margin:10px 0;" id="previewDesc">Gabung ke Channel WhatsApp kami sekarang!</div>
+                            <button style="background:#25D366;border:none;padding:8px 16px;border-radius:30px;color:white;" id="previewBtn">Gabung Channel</button></div>
                         </div>
                     </div>
                 </div>
@@ -595,9 +604,9 @@
                             <div class="form-group"><select id="prodCat"><option value="sewa">SEWA</option><option value="script">SCRIPT</option></select></div>
                             <div class="form-group"><input type="number" id="prodPrice" placeholder="Harga (Rp)"></div>
                             <div class="form-group"><input type="number" id="prodStock" placeholder="Stok"></div>
-                            <div class="form-group"><textarea id="prodPinMsg" rows="2" placeholder="Pin Message / Deskripsi"></textarea></div>
-                            <div class="form-group"><input type="text" id="prodThumbnail" placeholder="URL Thumbnail Produk"></div>
-                            <div class="form-group" id="sewaLinkGroup" style="display:none;"><input type="text" id="prodLinkDownload" placeholder="Link Download (untuk SCRIPT)"></div>
+                            <div class="form-group"><textarea id="prodPinMsg" rows="2" placeholder="Deskripsi"></textarea></div>
+                            <div class="form-group"><input type="text" id="prodThumbnail" placeholder="URL Thumbnail"></div>
+                            <div class="form-group" id="sewaLinkGroup" style="display:none;"><input type="text" id="prodLinkDownload" placeholder="Link Download (SCRIPT)"></div>
                             <button class="btn-primary" onclick="addProduct()">+ Tambah Produk</button>
                         </div>
                     </div>
@@ -605,22 +614,22 @@
                 <div class="section">
                     <h3><i class="fas fa-list"></i> Daftar Produk</h3>
                     <div id="productList"></div>
-                    <button class="btn-secondary" onclick="resetToDefaultProducts()" style="margin-top:10px;">↺ Reset ke Produk Default</button>
+                    <button class="btn-secondary" onclick="resetToDefaultProducts()" style="margin-top:10px;">↺ Reset ke Default</button>
                 </div>
             </div>
             
             <!-- TAB PESANAN SEWA -->
             <div id="tab-orders" class="tab-pane">
                 <div class="section">
-                    <h3><i class="fas fa-clock"></i> Pesanan Sewa Menunggu Konfirmasi</h3>
+                    <h3><i class="fas fa-clock"></i> Pesanan Sewa</h3>
                     <div id="ordersList"></div>
                 </div>
             </div>
             
-            <!-- TAB LIVE CHAT ROOM -->
+            <!-- TAB LIVE CHAT -->
             <div id="tab-livechat" class="tab-pane">
                 <div class="section">
-                    <h3><i class="fas fa-comments"></i> Live Chat Room (Semua User)</h3>
+                    <h3><i class="fas fa-comments"></i> Live Chat Room</h3>
                     <div class="livechat-container">
                         <div class="livechat-messages" id="adminLiveChatMessages"></div>
                         <div class="chat-admin-input-area">
@@ -634,39 +643,39 @@
             <!-- TAB CHAT OWNER -->
             <div id="tab-chatowner" class="tab-pane">
                 <div class="section">
-                    <h3><i class="fas fa-headset"></i> Chat dengan User (Balas via Web)</h3>
-                    <div class="form-group"><label>Pilih User yang akan dibalas</label><select id="selectedUserChat" class="user-select" onchange="loadUserChat()"><option value="">-- Pilih User --</option></select></div>
+                    <h3><i class="fas fa-headset"></i> Chat dengan User</h3>
+                    <div class="form-group"><label>Pilih User</label><select id="selectedUserChat" class="user-select" onchange="loadUserChat()"><option value="">-- Pilih User --</option></select></div>
                     <div class="chat-admin-container">
                         <div class="chat-admin-messages" id="adminChatMessages"></div>
                         <div class="chat-admin-input-area">
-                            <input type="text" id="adminChatInput" placeholder="Ketik balasan untuk user...">
+                            <input type="text" id="adminChatInput" placeholder="Ketik balasan...">
                             <button onclick="sendAdminReply()"><i class="fas fa-paper-plane"></i></button>
                         </div>
                     </div>
                 </div>
             </div>
             
-            <!-- TAB USER -->
+            <!-- TAB USER & DEVICE -->
             <div id="tab-users" class="tab-pane">
                 <div class="section">
-                    <h3><i class="fas fa-users"></i> Manajemen User</h3>
+                    <h3><i class="fas fa-users"></i> Manajemen User & Device</h3>
                     <div class="form-group"><input type="text" id="searchUser" placeholder="Cari username..." onkeyup="searchUsers()"></div>
                     <div id="userList"></div>
                 </div>
                 <div class="section">
                     <h3><i class="fas fa-coins"></i> Kelola Koin User</h3>
                     <div class="grid-2">
-                        <div><div class="form-group"><input type="text" id="editUsername" placeholder="Username"></div><div class="form-group"><input type="number" id="editKoin" placeholder="Jumlah Koin Baru"></div><button class="btn-primary" onclick="editUserKoin()">✏️ Ubah Koin</button></div>
+                        <div><div class="form-group"><input type="text" id="editUsername" placeholder="Username"></div><div class="form-group"><input type="number" id="editKoin" placeholder="Koin Baru"></div><button class="btn-primary" onclick="editUserKoin()">✏️ Ubah Koin</button></div>
                         <div><div class="form-group"><input type="text" id="addKoinUsername" placeholder="Username"></div><div class="form-group"><input type="number" id="addKoinAmount" placeholder="Tambah Koin"></div><button class="btn-secondary" onclick="addKoinToUser()">➕ Tambah Koin</button></div>
                     </div>
                 </div>
             </div>
             
-            <!-- TAB RIWAYAT TRANSAKSI -->
+            <!-- TAB RIWAYAT -->
             <div id="tab-transactions" class="tab-pane">
                 <div class="section">
-                    <h3><i class="fas fa-history"></i> Semua Riwayat Transaksi User</h3>
-                    <div class="form-group"><input type="text" id="searchTransaction" placeholder="Cari berdasarkan username atau ID transaksi..." onkeyup="searchTransactions()"></div>
+                    <h3><i class="fas fa-history"></i> Semua Riwayat Transaksi</h3>
+                    <div class="form-group"><input type="text" id="searchTransaction" placeholder="Cari username/ID transaksi..." onkeyup="searchTransactions()"></div>
                     <div id="allTransactionsList" style="max-height: 500px; overflow-y: auto;"></div>
                 </div>
             </div>
@@ -677,19 +686,19 @@
     <div id="confirmModal" class="confirm-modal">
         <div class="confirm-modal-content">
             <h3 id="confirmModalTitle" style="color:#ffd700; text-align:center;">Konfirmasi Pesanan</h3>
-            <div class="form-group" style="margin-top: 20px;">
-                <label>Pesan untuk User (akan muncul sebagai pop-up di web store)</label>
+            <div class="form-group" style="margin-top:20px;">
+                <label>Pesan untuk User</label>
                 <textarea id="confirmMessage" rows="4" placeholder="Tulis pesan untuk user..."></textarea>
             </div>
             <div class="form-group">
-                <label>Link Tambahan (opsional, untuk ACC bisa berisi link grup/akses)</label>
+                <label>Link Tambahan (opsional)</label>
                 <input type="text" id="confirmLink" placeholder="https://...">
             </div>
-            <div class="btn-group" style="display: flex; gap: 10px; margin-top: 20px;">
-                <button class="btn-success" id="confirmAcceptBtn" style="flex:1;">✅ ACC Pesanan</button>
-                <button class="btn-danger" id="confirmRejectBtn" style="flex:1;">❌ TOLAK Pesanan</button>
+            <div class="btn-group" style="display:flex; gap:10px; margin-top:20px;">
+                <button class="btn-success" id="confirmAcceptBtn" style="flex:1;">✅ ACC</button>
+                <button class="btn-danger" id="confirmRejectBtn" style="flex:1;">❌ TOLAK</button>
             </div>
-            <button class="btn-secondary" onclick="closeConfirmModal()" style="margin-top: 10px; width:100%;">Batal</button>
+            <button class="btn-secondary" onclick="closeConfirmModal()" style="margin-top:10px; width:100%;">Batal</button>
         </div>
     </div>
     
@@ -709,13 +718,11 @@
         const database = firebase.database();
         
         // ==================== LOGIN SYSTEM ====================
-        // Ganti username dan password sesuai keinginan Anda
-        const ADMIN_USERNAME = "rayy";
-        const ADMIN_PASSWORD = "rayy";
+        const ADMIN_USERNAME = "admin";
+        const ADMIN_PASSWORD = "admin123";
         
         function checkLoginStatus() {
-            const isLoggedIn = localStorage.getItem("adminLoggedIn");
-            if (isLoggedIn === "true") {
+            if (localStorage.getItem("adminLoggedIn") === "true") {
                 document.getElementById("loginContainer").style.display = "none";
                 document.getElementById("adminPanel").style.display = "block";
                 initAdminPanel();
@@ -747,9 +754,9 @@
             location.reload();
         }
         
-        // ==================== TELEGRAM BOT ====================
+        // ==================== TELEGRAM ====================
         const TELEGRAM_BOT_TOKEN = '8352764997:AAEP5JE2llOvuoNFoJvDlATOl2Mrzo4VZ-M';
-        const TELEGRAM_CHAT_ID = '8352764997';
+        const TELEGRAM_CHAT_ID = '7966336512';
         
         async function sendToTelegram(message) {
             try {
@@ -802,11 +809,11 @@
         window.saveBrightness = async function() {
             const percent = parseInt(document.getElementById('brightnessSlider').value);
             await database.ref('settings/brightness').set({ opacity: percent / 100, percent, updatedAt: new Date().toISOString() });
-            showToast(`Kecerahan diubah menjadi ${percent}%`);
+            showToast(`Kecerahan ${percent}%`);
         };
         document.getElementById('brightnessSlider').addEventListener('input', function() { document.getElementById('brightnessValue').innerText = this.value + '%'; });
         
-        // ==================== POPUP SETTINGS ====================
+        // ==================== POPUP ====================
         async function loadPopupSettings() {
             const snapshot = await database.ref('settings/popup').once('value');
             const popup = snapshot.val();
@@ -836,7 +843,7 @@
                 link: document.getElementById('popupLink').value,
                 updatedAt: new Date().toISOString()
             });
-            showToast("Pengaturan Pop-up disimpan!");
+            showToast("Pop-up disimpan!");
         };
         
         // ==================== SLIDES ====================
@@ -851,12 +858,12 @@
         function renderSlidesList() {
             const container = document.getElementById('slidesList');
             if (slides.length === 0) { container.innerHTML = '<div style="padding:20px;text-align:center;">Belum ada thumbnail</div>'; return; }
-            container.innerHTML = slides.map(slide => `<div class="slide-item"><div class="flex-row"><img src="${escapeHtml(slide.imageUrl)}" class="thumbnail-preview" onerror="this.src='https://via.placeholder.com/60x40'"><div>${escapeHtml(slide.link || 'Tanpa link')}</div></div><button class="btn-danger" onclick="deleteSlide('${slide.id}')">Hapus</button></div>`).join('');
+            container.innerHTML = slides.map(slide => `<div class="slide-item"><div class="flex-row"><img src="${escapeHtml(slide.imageUrl)}" class="thumbnail-preview"><div>${escapeHtml(slide.link || 'Tanpa link')}</div></div><button class="btn-danger" onclick="deleteSlide('${slide.id}')">Hapus</button></div>`).join('');
         }
         window.addSlide = async function() {
             const imageUrl = document.getElementById('slideImageUrl').value.trim();
             const link = document.getElementById('slideLink').value.trim();
-            if (!imageUrl) { showToast("URL gambar wajib diisi!"); return; }
+            if (!imageUrl) { showToast("URL gambar wajib!"); return; }
             await database.ref('settings/slides').push({ imageUrl, link, createdAt: Date.now() });
             document.getElementById('slideImageUrl').value = ''; document.getElementById('slideLink').value = '';
             showToast("Thumbnail ditambahkan!");
@@ -886,23 +893,23 @@
             const thumbnail = document.getElementById('prodThumbnail').value.trim();
             const linkDownload = document.getElementById('prodLinkDownload').value.trim();
             if (!name || isNaN(price) || isNaN(stock)) { showToast("Isi semua field!"); return; }
-            if (category === 'script' && !linkDownload) { showToast("Link download wajib untuk produk SCRIPT!"); return; }
+            if (category === 'script' && !linkDownload) { showToast("Link download wajib!"); return; }
             await database.ref('products').push().set({ name, category, price, stock, pinMessage: pinMessage || "Tidak ada pesan", thumbnail: thumbnail || null, linkDownload: category === 'script' ? linkDownload : null, createdAt: new Date().toISOString() });
             showToast("Produk ditambahkan!");
             document.getElementById('prodName').value = ''; document.getElementById('prodPrice').value = ''; document.getElementById('prodStock').value = ''; document.getElementById('prodPinMsg').value = ''; document.getElementById('prodThumbnail').value = ''; document.getElementById('prodLinkDownload').value = '';
         };
         window.deleteProduct = async function(id) { if (confirm("Hapus produk?")) { await database.ref(`products/${id}`).remove(); showToast("Produk dihapus!"); } };
         window.resetToDefaultProducts = async function() {
-            if (confirm("RESET semua produk ke default?")) {
+            if (confirm("RESET semua produk?")) {
                 await database.ref('products').set(null);
                 const defaultProducts = [
-                    { name: "Sewa bot 1 hari", category: "sewa", price: 500, stock: 25, pinMessage: "✅ 24/7 nonstop | 1800+ fitur", thumbnail: null },
-                    { name: "Sewa bot 7 hari", category: "sewa", price: 5000, stock: 12, pinMessage: "⭐ Free premium untuk all admin", thumbnail: null },
-                    { name: "Script Auto Claim", category: "script", price: 25000, stock: 5, pinMessage: "Script termux + support", linkDownload: "https://www.mediafire.com/", thumbnail: null },
-                    { name: "Script Bot WhatsApp", category: "script", price: 45000, stock: 3, pinMessage: "Full source code", linkDownload: "https://www.mediafire.com/", thumbnail: null }
+                    { name: "Sewa bot 1 hari", category: "sewa", price: 500, stock: 25, pinMessage: "✅ 24/7 nonstop | 1800+ fitur" },
+                    { name: "Sewa bot 7 hari", category: "sewa", price: 5000, stock: 12, pinMessage: "⭐ Free premium" },
+                    { name: "Script Auto Claim", category: "script", price: 25000, stock: 5, pinMessage: "Script termux", linkDownload: "https://www.mediafire.com/" },
+                    { name: "Script Bot WhatsApp", category: "script", price: 45000, stock: 3, pinMessage: "Full source code", linkDownload: "https://www.mediafire.com/" }
                 ];
                 for (const prod of defaultProducts) { await database.ref('products').push().set(prod); }
-                showToast("Reset ke default berhasil!");
+                showToast("Reset berhasil!");
             }
         };
         document.getElementById('prodCat').addEventListener('change', function() { document.getElementById('sewaLinkGroup').style.display = this.value === 'script' ? 'block' : 'none'; });
@@ -929,7 +936,7 @@
                         WA: ${escapeHtml(order.waNumber)}<br>
                         Link Group: ${escapeHtml(order.waLink)}<br>
                         Total: Rp ${order.amount?.toLocaleString() || 0}<br>
-                        ID Transaksi: <span class="history-id">${escapeHtml(order.transactionId || '-')}</span><br>
+                        ID: <span class="history-id">${escapeHtml(order.transactionId || '-')}</span><br>
                         <small>${new Date(order.createdAt).toLocaleString()}</small>
                     </div>
                     <div style="display:flex; gap:8px;">
@@ -943,26 +950,23 @@
         function openConfirmModal(orderId, action) {
             currentOrderId = orderId;
             currentAction = action;
-            const order = orders.find(o => o.id === orderId);
             const modalTitle = document.getElementById('confirmModalTitle');
             const messageField = document.getElementById('confirmMessage');
             const linkField = document.getElementById('confirmLink');
-            
             if (action === 'accept') {
-                modalTitle.innerHTML = '✅ ACC Pesanan - Kirim Pesan ke User';
-                messageField.placeholder = 'Tulis pesan untuk user...\n\nContoh: Pesanan Anda telah disetujui! Silakan cek WhatsApp Anda.';
-                linkField.placeholder = 'Link Akses / Link Group (opsional)';
+                modalTitle.innerHTML = '✅ ACC Pesanan';
+                messageField.placeholder = 'Pesan persetujuan...';
+                linkField.placeholder = 'Link Akses (opsional)';
                 linkField.style.display = 'block';
             } else {
-                modalTitle.innerHTML = '❌ TOLAK Pesanan - Kirim Pesan ke User';
-                messageField.placeholder = 'Tulis alasan penolakan...';
+                modalTitle.innerHTML = '❌ TOLAK Pesanan';
+                messageField.placeholder = 'Alasan penolakan...';
                 linkField.style.display = 'none';
             }
             messageField.value = '';
             linkField.value = '';
             document.getElementById('confirmModal').classList.add('active');
         }
-        
         function closeConfirmModal() { document.getElementById('confirmModal').classList.remove('active'); currentOrderId = null; currentAction = null; }
         
         async function processConfirm() {
@@ -970,20 +974,19 @@
             const message = document.getElementById('confirmMessage').value.trim();
             const link = document.getElementById('confirmLink').value.trim();
             const order = orders.find(o => o.id === currentOrderId);
-            if (!message) { showToast("Pesan untuk user wajib diisi!"); return; }
+            if (!message) { showToast("Pesan wajib diisi!"); return; }
             let finalMessage = message;
-            if (currentAction === 'accept' && link) finalMessage += `\n\n🔗 Link Akses: ${link}`;
+            if (currentAction === 'accept' && link) finalMessage += `\n\n🔗 Link: ${link}`;
             const status = currentAction === 'accept' ? 'success' : 'rejected';
             await database.ref(`sewa_orders/${currentOrderId}`).update({ status, processedAt: new Date().toISOString(), confirmationMessage: finalMessage, confirmationShown: false });
-            const telegramMsg = `🔄 *PESANAN SEWA ${status === 'success' ? 'DISETUJUI' : 'DITOLAK'}* 🔄\n\n👤 *Username:* ${order.username}\n📦 *Produk:* ${order.productName}\n📝 *Pesan:* ${message.substring(0, 200)}${link ? `\n🔗 *Link:* ${link}` : ''}`;
-            await sendToTelegram(telegramMsg);
-            showToast(`Pesanan ${status === 'success' ? 'disetujui' : 'ditolak'}! Pesan sudah dikirim ke user.`);
+            await sendToTelegram(`🔄 *PESANAN ${status === 'success' ? 'DISETUJUI' : 'DITOLAK'}*\n👤 ${order.username}\n📦 ${order.productName}\n📝 ${message.substring(0, 200)}`);
+            showToast(`Pesanan ${status === 'success' ? 'disetujui' : 'ditolak'}`);
             closeConfirmModal();
         }
         document.getElementById('confirmAcceptBtn').onclick = processConfirm;
         document.getElementById('confirmRejectBtn').onclick = processConfirm;
         
-        // ==================== LIVE CHAT ROOM ====================
+        // ==================== LIVE CHAT ====================
         function loadAdminLiveChat() {
             database.ref('chat_room').orderByChild('timestamp').limitToLast(100).on('child_added', (snapshot) => {
                 const msg = snapshot.val();
@@ -994,7 +997,7 @@
             const container = document.getElementById('adminLiveChatMessages');
             const messageDiv = document.createElement('div');
             messageDiv.className = `livechat-message ${msg.userId === 'admin' ? 'admin' : 'user'}`;
-            messageDiv.innerHTML = `<div style="font-size:0.7rem; opacity:0.7;">${msg.userId === 'admin' ? '👑 Admin' : escapeHtml(msg.username)}</div><div>${escapeHtml(msg.text)}</div><div style="font-size:0.6rem; opacity:0.5; margin-top:4px;">${new Date(msg.timestamp).toLocaleTimeString()}</div>`;
+            messageDiv.innerHTML = `<div style="font-size:0.7rem;opacity:0.7;">${msg.userId === 'admin' ? '👑 Admin' : escapeHtml(msg.username)}</div><div>${escapeHtml(msg.text)}</div><div style="font-size:0.6rem;opacity:0.5;">${new Date(msg.timestamp).toLocaleTimeString()}</div>`;
             container.appendChild(messageDiv);
             container.scrollTop = container.scrollHeight;
         }
@@ -1031,7 +1034,7 @@
                 messages.forEach(msg => {
                     const msgDiv = document.createElement('div');
                     msgDiv.className = msg.isFromUser ? 'user-msg-admin' : 'admin-msg';
-                    msgDiv.innerHTML = `<div style="font-size:0.7rem; opacity:0.7;">${msg.isFromUser ? escapeHtml(msg.username) : 'Admin'}</div><div>${escapeHtml(msg.text)}</div><div style="font-size:0.6rem; opacity:0.5; margin-top:4px;">${new Date(msg.timestamp).toLocaleTimeString()}</div>`;
+                    msgDiv.innerHTML = `<div style="font-size:0.7rem;opacity:0.7;">${msg.isFromUser ? escapeHtml(msg.username) : 'Admin'}</div><div>${escapeHtml(msg.text)}</div><div style="font-size:0.6rem;opacity:0.5;">${new Date(msg.timestamp).toLocaleTimeString()}</div>`;
                     container.appendChild(msgDiv);
                 });
                 container.scrollTop = container.scrollHeight;
@@ -1041,7 +1044,7 @@
                 if (msg.userId === userId) {
                     const msgDiv = document.createElement('div');
                     msgDiv.className = msg.isFromUser ? 'user-msg-admin' : 'admin-msg';
-                    msgDiv.innerHTML = `<div style="font-size:0.7rem; opacity:0.7;">${msg.isFromUser ? escapeHtml(msg.username) : 'Admin'}</div><div>${escapeHtml(msg.text)}</div><div style="font-size:0.6rem; opacity:0.5; margin-top:4px;">${new Date(msg.timestamp).toLocaleTimeString()}</div>`;
+                    msgDiv.innerHTML = `<div style="font-size:0.7rem;opacity:0.7;">${msg.isFromUser ? escapeHtml(msg.username) : 'Admin'}</div><div>${escapeHtml(msg.text)}</div><div style="font-size:0.6rem;opacity:0.5;">${new Date(msg.timestamp).toLocaleTimeString()}</div>`;
                     container.appendChild(msgDiv);
                     container.scrollTop = container.scrollHeight;
                 }
@@ -1051,7 +1054,7 @@
             const input = document.getElementById('adminChatInput');
             const text = input.value.trim();
             const username = document.getElementById('selectedUserChat').value;
-            if (!text || !username) { showToast("Pilih user terlebih dahulu!"); return; }
+            if (!text || !username) { showToast("Pilih user dulu!"); return; }
             const userSnap = await database.ref('users').orderByChild('username').equalTo(username).once('value');
             let userId = null;
             userSnap.forEach((child) => { userId = child.key; });
@@ -1061,7 +1064,7 @@
             loadUserChat();
         };
         
-        // ==================== USER MANAGEMENT ====================
+        // ==================== USER & DEVICE MANAGEMENT ====================
         function loadUsers() {
             database.ref('users').on('value', (snapshot) => {
                 const data = snapshot.val();
@@ -1070,17 +1073,51 @@
                 updateStats();
             });
         }
+        
         function renderUserList(userList) {
             const container = document.getElementById('userList');
             if (userList.length === 0) { container.innerHTML = '<div style="text-align:center;padding:20px;">Belum ada user</div>'; return; }
-            container.innerHTML = userList.map(user => `<div class="user-item ${user.isBanned ? 'banned' : ''}"><div><strong>${escapeHtml(user.username)}</strong>${user.isBanned ? '<span class="badge badge-banned">BANNED</span>' : ''}${user.role === 'admin' ? '<span class="badge badge-admin">ADMIN</span>' : ''}${user.role === 'premium' ? '<span class="badge badge-premium">PREMIUM</span>' : ''}<br>Koin: ${user.koin || 0} | Level: ${user.level || 'ROOKIE'}<div style="font-size:10px;">ID: ${user.id?.substring(0,15)}...</div></div><div style="display:flex; gap:8px; flex-wrap:wrap;"><select class="role-select" onchange="updateRole('${user.id}', this.value)"><option value="member" ${user.role === 'member' ? 'selected' : ''}>Member</option><option value="premium" ${user.role === 'premium' ? 'selected' : ''}>Premium</option><option value="admin" ${user.role === 'admin' ? 'selected' : ''}>Admin</option></select><button class="btn-secondary" onclick="viewUserHistory('${escapeHtml(user.username)}')">📜 Riwayat</button>${!user.isBanned ? `<button class="btn-warning" onclick="banUser('${user.id}')">🔨 Ban</button>` : `<button class="btn-secondary" onclick="unbanUser('${user.id}')">🔓 Unban</button>`}<button class="btn-danger" onclick="deleteUser('${user.id}')">🗑 Hapus</button></div></div>`).join('');
+            container.innerHTML = userList.map(user => `
+                <div class="user-item ${user.isBanned ? 'banned' : ''}">
+                    <div>
+                        <strong>${escapeHtml(user.username)}</strong>
+                        ${user.isBanned ? '<span class="badge badge-banned">BANNED</span>' : ''}
+                        ${user.role === 'admin' ? '<span class="badge badge-admin">ADMIN</span>' : ''}
+                        ${user.role === 'premium' ? '<span class="badge badge-premium">PREMIUM</span>' : ''}
+                        <br>Koin: ${user.koin || 0} | Level: ${user.level || 'ROOKIE'}
+                        <div class="device-item"><i class="fas fa-mobile-alt"></i> Device ID: ${user.deviceId ? user.deviceId.substring(0, 20) + '...' : 'Tidak terdaftar'}</div>
+                    </div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <select class="role-select" onchange="updateRole('${user.id}', this.value)">
+                            <option value="member" ${user.role === 'member' ? 'selected' : ''}>Member</option>
+                            <option value="premium" ${user.role === 'premium' ? 'selected' : ''}>Premium</option>
+                            <option value="admin" ${user.role === 'admin' ? 'selected' : ''}>Admin</option>
+                        </select>
+                        <button class="btn-warning" onclick="resetDevice('${user.id}', '${escapeHtml(user.username)}')">📱 Hapus Device</button>
+                        ${!user.isBanned ? 
+                            `<button class="btn-warning" onclick="banUser('${user.id}')" style="background:#dc3545;">🔨 Ban</button>` :
+                            `<button class="btn-secondary" onclick="unbanUser('${user.id}')">🔓 Unban</button>`
+                        }
+                        <button class="btn-danger" onclick="deleteUser('${user.id}')">🗑 Hapus</button>
+                    </div>
+                </div>
+            `).join('');
         }
-        window.viewUserHistory = function(username) { document.getElementById('searchTransaction').value = username; searchTransactions(); document.querySelector('.tab-btn[data-tab="transactions"]').click(); };
+        
+        // RESET DEVICE (hapus device terdaftar)
+        window.resetDevice = async function(userId, username) {
+            if (confirm(`Reset device untuk user "${username}"? User bisa login dari perangkat lain.`)) {
+                await database.ref(`users/${userId}`).update({ deviceId: null });
+                showToast(`✅ Device ${username} telah direset!`);
+            }
+        };
+        
         window.updateRole = async function(userId, newRole) { await database.ref(`users/${userId}`).update({ role: newRole }); showToast(`Role diubah menjadi ${newRole}`); };
         window.banUser = async function(userId) { if (confirm("Ban user ini?")) { await database.ref(`users/${userId}`).update({ isBanned: true, deviceId: null }); showToast("User dibanned!"); } };
         window.unbanUser = async function(userId) { await database.ref(`users/${userId}`).update({ isBanned: false }); showToast("User diunban!"); };
         window.deleteUser = async function(userId) { if (confirm("Hapus permanen user?")) { await database.ref(`users/${userId}`).remove(); showToast("User dihapus!"); } };
         window.searchUsers = function() { const keyword = document.getElementById('searchUser').value.toLowerCase(); if (!keyword) { renderUserList(users); return; } renderUserList(users.filter(u => u.username?.toLowerCase().includes(keyword))); };
+        
         window.editUserKoin = async function() {
             const username = document.getElementById('editUsername').value.trim();
             const newKoin = parseInt(document.getElementById('editKoin').value);
@@ -1090,6 +1127,7 @@
             snapshot.forEach(async (child) => { await database.ref(`users/${child.key}`).update({ koin: newKoin }); showToast(`Koin ${username} = ${newKoin}`); });
             document.getElementById('editUsername').value = ''; document.getElementById('editKoin').value = '';
         };
+        
         window.addKoinToUser = async function() {
             const username = document.getElementById('addKoinUsername').value.trim();
             const amount = parseInt(document.getElementById('addKoinAmount').value);
@@ -1118,7 +1156,7 @@
         function renderAllTransactions(transactions) {
             const container = document.getElementById('allTransactionsList');
             if (transactions.length === 0) { container.innerHTML = '<div style="text-align:center;padding:20px;">Belum ada transaksi</div>'; return; }
-            container.innerHTML = transactions.map(trans => `<div class="history-item"><div><strong>${escapeHtml(trans.username)}</strong></div><div>${escapeHtml(trans.productName)}</div><div>Rp ${trans.amount?.toLocaleString() || 0}</div><div class="history-id">ID Transaksi: ${escapeHtml(trans.transactionId || '-')}</div><div><small>${new Date(trans.timestamp).toLocaleString()}</small></div><div><span class="badge badge-success">${trans.status || 'success'}</span></div></div>`).join('');
+            container.innerHTML = transactions.map(trans => `<div class="history-item"><div><strong>${escapeHtml(trans.username)}</strong></div><div>${escapeHtml(trans.productName)}</div><div>Rp ${trans.amount?.toLocaleString() || 0}</div><div class="history-id">ID: ${escapeHtml(trans.transactionId || '-')}</div><div><small>${new Date(trans.timestamp).toLocaleString()}</small></div><div><span class="badge badge-success">${trans.status || 'success'}</span></div></div>`).join('');
         }
         window.searchTransactions = function() {
             const keyword = document.getElementById('searchTransaction').value.toLowerCase();
@@ -1142,22 +1180,14 @@
         function showToast(msg) { let toast = document.createElement('div'); toast.className = 'toast'; toast.innerHTML = msg; document.body.appendChild(toast); setTimeout(() => toast.remove(), 2000); }
         function escapeHtml(str) { if (!str) return ""; return str.replace(/[&<>]/g, function(m) { if (m === '&') return '&amp;'; if (m === '<') return '&lt;'; if (m === '>') return '&gt;'; return m; }); }
         
-        // ==================== INIT ADMIN PANEL ====================
+        // ==================== INIT ====================
         function initAdminPanel() {
             loadBrightness(); loadPopupSettings(); loadSlides(); loadProducts(); loadOrders(); loadUsers(); loadAllTransactions(); loadAppearance();
             initTabs();
         }
         
-        // Check login status on page load
+        document.getElementById("adminPassword").addEventListener("keypress", function(e) { if (e.key === "Enter") handleAdminLogin(); });
         checkLoginStatus();
-        
-        // Enter key to login
-        document.getElementById("adminPassword").addEventListener("keypress", function(e) {
-            if (e.key === "Enter") handleAdminLogin();
-        });
-        document.getElementById("adminUsername").addEventListener("keypress", function(e) {
-            if (e.key === "Enter") handleAdminLogin();
-        });
     </script>
 </body>
 </html>
