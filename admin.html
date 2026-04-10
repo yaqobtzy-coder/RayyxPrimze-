@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login | RayyxPrimze Store</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0a0a1a, #0f0f2a);
+            color: #fff;
+            min-height: 100vh;
+        }
+        
+        /* Login Container */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .login-card {
+            background: rgba(15, 15, 35, 0.85);
+            backdrop-filter: blur(15px);
+            border-radius: 48px;
+            padding: 40px 32px;
+            border: 1px solid rgba(255, 215, 0, 0.25);
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+        }
+        
+        .login-card h1 {
+            font-size: 1.8rem;
+            background: linear-gradient(135deg, #FFD966, #FF8C00);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 8px;
+        }
+        
+        .login-card p {
+            font-size: 0.8rem;
+            opacity: 0.7;
+            margin-bottom: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 16px 20px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 40px;
+            color: white;
+            font-size: 1rem;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #FFD700;
+        }
+        
+        .btn-login {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(95deg, #FFD700, #FF8C00);
+            border: none;
+            border-radius: 40px;
+            font-weight: 700;
+            color: #0a0a1a;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        
+        .error-msg {
+            background: rgba(255,68,68,0.2);
+            border-left: 3px solid #ff4444;
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .error-msg.show {
+            display: block;
+        }
+        
+        /* Admin Panel (setelah login) */
+        .admin-container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .admin-header {
+            background: linear-gradient(135deg, #1a1a3a, #0f0f2a);
+            border-radius: 30px;
+            padding: 24px;
+            margin-bottom: 20px;
+            text-align: center;
+            border: 1px solid rgba(255,215,0,0.2);
+            position: relative;
+        }
+        
+        .logout-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(220,53,69,0.8);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 30px;
+            color: white;
+            cursor: pointer;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+            margin: 20px 0;
+        }
+        
+        .stat-card {
+            background: rgba(0,0,0,0.5);
+            border-radius: 20px;
+            padding: 16px;
+            text-align: center;
+        }
+        
+        .stat-card i { font-size: 1.5rem; color: #ffd700; margin-bottom: 8px; }
+        .stat-number { font-size: 1.5rem; font-weight: 800; }
+        
+        .section {
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .section h3 {
+            color: #ffd700;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(255,215,0,0.3);
+        }
+        
+        .form-group { margin-bottom: 14px; }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 20px;
+            color: white;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(95deg, #ff9800, #ff5722);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+        }
+        
+        .btn-secondary {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid #ffd700;
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-weight: bold;
+            color: #ffd700;
+            cursor: pointer;
+        }
+        
+        .btn-success {
+            background: #28a745;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+        }
+        
+        .btn-danger {
+            background: rgba(220,53,69,0.8);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+        }
+        
+        .btn-warning {
+            background: #ffc107;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-weight: bold;
+            color: #1a1a2e;
+            cursor: pointer;
+        }
+        
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        @media (max-width: 700px) { .grid-2 { grid-template-columns: 1fr; } }
+        
+        .product-item, .user-item, .order-item, .slide-item, .history-item {
+            background: rgba(0,0,0,0.4);
+            border-radius: 16px;
+            padding: 12px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .order-item.pending { border-left: 4px solid #ffc107; }
+        
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+        }
+        .badge-pending { background: #ffc107; color: #1a1a2e; }
+        .badge-success { background: #28a745; }
+        .badge-rejected { background: #dc3545; }
+        .badge-banned { background: #dc3545; }
+        .badge-admin { background: #ffd700; color: #1a1a2e; }
+        .badge-premium { background: #28a745; }
+        
+        .thumbnail-preview {
+            width: 60px;
+            height: 40px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+        
+        .tab-menu {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .tab-btn {
+            background: rgba(0,0,0,0.5);
+            padding: 10px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        
+        .tab-btn.active {
+            background: #ffd700;
+            color: #1a1a2e;
+        }
+        
+        .tab-pane { display: none; }
+        .tab-pane.active { display: block; }
+        
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            background: #1a1a2e;
+            padding: 12px;
+            border-radius: 40px;
+            text-align: center;
+            z-index: 2000;
+            border-left: 4px solid #ffd700;
+        }
+        
+        .role-select {
+            background: #1a1a2e;
+            border: 1px solid #ffd700;
+            padding: 6px 12px;
+            border-radius: 20px;
+            color: white;
+        }
+        
+        .flex-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .brightness-slider {
+            width: 100%;
+            height: 6px;
+            -webkit-appearance: none;
+            background: linear-gradient(90deg, #ffd700, #333);
+            border-radius: 5px;
+            outline: none;
+        }
+        
+        .brightness-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #ffd700;
+            cursor: pointer;
+        }
+        
+        .history-id {
+            font-family: monospace;
+            font-size: 0.7rem;
+            color: #ffd700;
+        }
+        
+        .confirm-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 3000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .confirm-modal.active { display: flex; }
+        
+        .confirm-modal-content {
+            background: #1a1a2e;
+            border-radius: 32px;
+            padding: 24px;
+            max-width: 450px;
+            width: 100%;
+        }
+        
+        .chat-admin-container {
+            background: rgba(0,0,0,0.4);
+            border-radius: 20px;
+            height: 500px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .chat-admin-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .admin-msg {
+            background: rgba(255,215,0,0.2);
+            padding: 10px 14px;
+            border-radius: 20px;
+            align-self: flex-end;
+            max-width: 80%;
+        }
+        
+        .user-msg-admin {
+            background: rgba(255,255,255,0.1);
+            padding: 10px 14px;
+            border-radius: 20px;
+            align-self: flex-start;
+            max-width: 80%;
+        }
+        
+        .chat-admin-input-area {
+            display: flex;
+            gap: 10px;
+            padding: 16px;
+            background: rgba(0,0,0,0.5);
+            border-top: 1px solid rgba(255,215,0,0.2);
+        }
+        
+        .chat-admin-input-area input {
+            flex: 1;
+            padding: 12px 16px;
+            background: rgba(255,255,255,0.1);
+            border: none;
+            border-radius: 30px;
+            color: white;
+        }
+        
+        .chat-admin-input-area button {
+            background: #ffd700;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 30px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .livechat-container {
+            background: rgba(0,0,0,0.4);
+            border-radius: 20px;
+            height: 400px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .livechat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .livechat-message {
+            max-width: 80%;
+            padding: 10px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+        
+        .livechat-message.user {
+            background: rgba(255,255,255,0.1);
+            align-self: flex-start;
+        }
+        
+        .livechat-message.admin {
+            background: rgba(255,215,0,0.2);
+            align-self: flex-end;
+        }
+        
+        .user-select {
+            background: #1a1a2e;
+            border: 1px solid #ffd700;
+            padding: 8px 16px;
+            border-radius: 30px;
+            color: white;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <!-- LOGIN FORM -->
+    <div id="loginContainer" class="login-container">
+        <div class="login-card">
+            <h1><i class="fas fa-user-shield"></i> Admin Login</h1>
+            <p>Masuk untuk mengakses panel admin</p>
+            <div id="loginError" class="error-msg"></div>
+            <div class="form-group">
+                <input type="text" id="adminUsername" placeholder="Username" autocomplete="off">
+            </div>
+            <div class="form-group">
+                <input type="password" id="adminPassword" placeholder="Password">
+            </div>
+            <button class="btn-login" onclick="handleAdminLogin()">
+                <i class="fas fa-sign-in-alt"></i> MASUK
+            </button>
+        </div>
+    </div>
+    
+    <!-- ADMIN PANEL (hidden until login) -->
+    <div id="adminPanel" style="display: none;">
+        <div class="admin-container">
+            <div class="admin-header">
+                <h1><i class="fas fa-user-shield"></i> Admin Panel RayyxPrimze</h1>
+                <p>Kelola Semua Aspek Web Store | Konfirmasi Sewa | Kirim Pesan ke User</p>
+                <button class="logout-btn" onclick="handleLogout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+            </div>
+            
+            <!-- STATISTIK -->
+            <div class="stats-grid">
+                <div class="stat-card"><i class="fas fa-box"></i><div class="stat-number" id="totalProducts">0</div><div>Produk</div></div>
+                <div class="stat-card"><i class="fas fa-users"></i><div class="stat-number" id="totalUsers">0</div><div>User</div></div>
+                <div class="stat-card"><i class="fas fa-clock"></i><div class="stat-number" id="pendingOrders">0</div><div>Pesanan Sewa</div></div>
+                <div class="stat-card"><i class="fas fa-comments"></i><div class="stat-number" id="totalChatRoom">0</div><div>Pesan Live Chat</div></div>
+                <div class="stat-card"><i class="fas fa-headset"></i><div class="stat-number" id="totalChatOwner">0</div><div>Chat Owner</div></div>
+                <div class="stat-card"><i class="fas fa-images"></i><div class="stat-number" id="totalSlides">0</div><div>Thumbnail</div></div>
+            </div>
+            
+            <!-- TAB MENU -->
+            <div class="tab-menu">
+                <div class="tab-btn active" data-tab="appearance">🎨 Tampilan</div>
+                <div class="tab-btn" data-tab="popup">🪟 Pop-up Iklan</div>
+                <div class="tab-btn" data-tab="products">📦 Produk</div>
+                <div class="tab-btn" data-tab="orders">📋 Pesanan Sewa</div>
+                <div class="tab-btn" data-tab="livechat">💬 Live Chat Room</div>
+                <div class="tab-btn" data-tab="chatowner">👨‍💼 Chat Owner</div>
+                <div class="tab-btn" data-tab="users">👥 User</div>
+                <div class="tab-btn" data-tab="transactions">📜 Riwayat</div>
+            </div>
+            
+            <!-- TAB TAMPILAN -->
+            <div id="tab-appearance" class="tab-pane active">
+                <div class="section">
+                    <h3><i class="fas fa-adjust"></i> Kecerahan Background Video</h3>
+                    <div class="form-group">
+                        <label>Opacity / Kecerahan (0% = gelap, 100% = terang)</label>
+                        <input type="range" id="brightnessSlider" class="brightness-slider" min="0" max="100" value="50">
+                        <span id="brightnessValue" style="margin-left: 10px;">50%</span>
+                    </div>
+                    <button class="btn-primary" onclick="saveBrightness()">💾 Simpan Kecerahan</button>
+                </div>
+                
+                <div class="section">
+                    <h3><i class="fas fa-images"></i> Thumbnail Slider (Otomatis Geser)</h3>
+                    <div id="slidesList" style="margin-bottom: 15px;"></div>
+                    <div class="grid-2">
+                        <div>
+                            <div class="form-group"><input type="text" id="slideImageUrl" placeholder="URL Gambar Thumbnail"></div>
+                            <div class="form-group"><input type="text" id="slideLink" placeholder="Link (opsional)"></div>
+                            <button class="btn-primary" onclick="addSlide()">+ Tambah Slide</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="section">
+                    <h3><i class="fas fa-palette"></i> Warna & Background</h3>
+                    <div class="grid-2">
+                        <div>
+                            <div class="form-group"><label>Warna Aksen (Tombol, Border)</label><input type="color" id="accentColor" value="#FFD700"></div>
+                            <div class="form-group"><label>Warna Sekunder</label><input type="color" id="accentSecondary" value="#FF8C00"></div>
+                            <button class="btn-primary" onclick="saveAppearance()">💾 Simpan Warna</button>
+                        </div>
+                        <div>
+                            <div class="form-group"><label>Tipe Background</label><select id="bgType"><option value="video">Video</option><option value="image">Gambar</option></select></div>
+                            <div class="form-group"><input type="text" id="bgUrl" placeholder="URL Background (Video/Gambar)"></div>
+                            <button class="btn-primary" onclick="saveBackground()">💾 Simpan Background</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- TAB POPUP IKLAN -->
+            <div id="tab-popup" class="tab-pane">
+                <div class="section">
+                    <h3><i class="fas fa-window-popup"></i> Pengaturan Pop-up Iklan</h3>
+                    <div class="grid-2">
+                        <div>
+                            <div class="form-group"><label>Aktifkan Pop-up</label><select id="popupEnabled"><option value="true">Ya</option><option value="false">Tidak</option></select></div>
+                            <div class="form-group"><input type="text" id="popupTitle" placeholder="Judul Pop-up"></div>
+                            <div class="form-group"><textarea id="popupDesc" rows="3" placeholder="Deskripsi Pop-up"></textarea></div>
+                            <div class="form-group"><input type="text" id="popupBtnText" placeholder="Tombol Pop-up"></div>
+                            <div class="form-group"><input type="text" id="popupLink" placeholder="Link Tujuan"></div>
+                            <button class="btn-primary" onclick="savePopupSettings()">💾 Simpan Pop-up</button>
+                        </div>
+                        <div style="background: #1a1a3a; border-radius: 24px; padding: 20px; text-align: center;">
+                            <div style="font-size: 12px; color:#ffd700;">PREVIEW POP-UP</div>
+                            <div style="margin-top: 15px;">
+                                <div style="width: 50px; height: 50px; background:#25D366; border-radius: 50%; margin: 0 auto 10px;"><i class="fab fa-whatsapp" style="color:white; font-size: 24px; line-height: 50px;"></i></div>
+                                <div style="font-weight: 800;" id="previewTitle">Channel WhatsApp</div>
+                                <div style="font-size: 11px; opacity: 0.8; margin: 10px 0;" id="previewDesc">Gabung ke Channel WhatsApp kami sekarang!</div>
+                                <button style="background:#25D366; border:none; padding: 8px 16px; border-radius: 30px; color:white;" id="previewBtn">Gabung Channel</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- TAB PRODUK -->
+            <div id="tab-products" class="tab-pane">
+                <div class="section">
+                    <h3><i class="fas fa-plus"></i> Tambah Produk Baru</h3>
+                    <div class="grid-2">
+                        <div>
+                            <div class="form-group"><input type="text" id="prodName" placeholder="Nama Produk"></div>
+                            <div class="form-group"><select id="prodCat"><option value="sewa">SEWA</option><option value="script">SCRIPT</option></select></div>
+                            <div class="form-group"><input type="number" id="prodPrice" placeholder="Harga (Rp)"></div>
+                            <div class="form-group"><input type="number" id="prodStock" placeholder="Stok"></div>
+                            <div class="form-group"><textarea id="prodPinMsg" rows="2" placeholder="Pin Message / Deskripsi"></textarea></div>
+                            <div class="form-group"><input type="text" id="prodThumbnail" placeholder="URL Thumbnail Produk"></div>
+                            <div class="form-group" id="sewaLinkGroup" style="display:none;"><input type="text" id="prodLinkDownload" placeholder="Link Download (untuk SCRIPT)"></div>
+                            <button class="btn-primary" onclick="addProduct()">+ Tambah Produk</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="section">
+                    <h3><i class="fas fa-list"></i> Daftar Produk</h3>
+                    <div id="productList"></div>
+                    <button class="btn-secondary" onclick="resetToDefaultProducts()" style="margin-top:10px;">↺ Reset ke Produk Default</button>
+                </div>
+            </div>
+            
+            <!-- TAB PESANAN SEWA -->
+            <div id="tab-orders" class="tab-pane">
+                <div class="section">
+                    <h3><i class="fas fa-clock"></i> Pesanan Sewa Menunggu Konfirmasi</h3>
+                    <div id="ordersList"></div>
+                </div>
+            </div>
+            
+            <!-- TAB LIVE CHAT ROOM -->
+            <div id="tab-livechat" class="tab-pane">
+                <div class="section">
+                    <h3><i class="fas fa-comments"></i> Live Chat Room (Semua User)</h3>
+                    <div class="livechat-container">
+                        <div class="livechat-messages" id="adminLiveChatMessages"></div>
+                        <div class="chat-admin-input-area">
+                            <input type="text" id="adminLiveChatInput" placeholder="Ketik pesan sebagai admin...">
+                            <button onclick="sendAdminLiveChat()"><i class="fas fa-paper-plane"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- TAB CHAT OWNER -->
+            <div id="tab-chatowner" class="tab-pane">
+                <div class="section">
+                    <h3><i class="fas fa-headset"></i> Chat dengan User (Balas via Web)</h3>
+                    <div class="form-group"><label>Pilih User yang akan dibalas</label><select id="selectedUserChat" class="user-select" onchange="loadUserChat()"><option value="">-- Pilih User --</option></select></div>
+                    <div class="chat-admin-container">
+                        <div class="chat-admin-messages" id="adminChatMessages"></div>
+                        <div class="chat-admin-input-area">
+                            <input type="text" id="adminChatInput" placeholder="Ketik balasan untuk user...">
+                            <button onclick="sendAdminReply()"><i class="fas fa-paper-plane"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- TAB USER -->
+            <div id="tab-users" class="tab-pane">
+                <div class="section">
+                    <h3><i class="fas fa-users"></i> Manajemen User</h3>
+                    <div class="form-group"><input type="text" id="searchUser" placeholder="Cari username..." onkeyup="searchUsers()"></div>
+                    <div id="userList"></div>
+                </div>
+                <div class="section">
+                    <h3><i class="fas fa-coins"></i> Kelola Koin User</h3>
+                    <div class="grid-2">
+                        <div><div class="form-group"><input type="text" id="editUsername" placeholder="Username"></div><div class="form-group"><input type="number" id="editKoin" placeholder="Jumlah Koin Baru"></div><button class="btn-primary" onclick="editUserKoin()">✏️ Ubah Koin</button></div>
+                        <div><div class="form-group"><input type="text" id="addKoinUsername" placeholder="Username"></div><div class="form-group"><input type="number" id="addKoinAmount" placeholder="Tambah Koin"></div><button class="btn-secondary" onclick="addKoinToUser()">➕ Tambah Koin</button></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- TAB RIWAYAT TRANSAKSI -->
+            <div id="tab-transactions" class="tab-pane">
+                <div class="section">
+                    <h3><i class="fas fa-history"></i> Semua Riwayat Transaksi User</h3>
+                    <div class="form-group"><input type="text" id="searchTransaction" placeholder="Cari berdasarkan username atau ID transaksi..." onkeyup="searchTransactions()"></div>
+                    <div id="allTransactionsList" style="max-height: 500px; overflow-y: auto;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- MODAL KONFIRMASI SEWA -->
+    <div id="confirmModal" class="confirm-modal">
+        <div class="confirm-modal-content">
+            <h3 id="confirmModalTitle" style="color:#ffd700; text-align:center;">Konfirmasi Pesanan</h3>
+            <div class="form-group" style="margin-top: 20px;">
+                <label>Pesan untuk User (akan muncul sebagai pop-up di web store)</label>
+                <textarea id="confirmMessage" rows="4" placeholder="Tulis pesan untuk user..."></textarea>
+            </div>
+            <div class="form-group">
+                <label>Link Tambahan (opsional, untuk ACC bisa berisi link grup/akses)</label>
+                <input type="text" id="confirmLink" placeholder="https://...">
+            </div>
+            <div class="btn-group" style="display: flex; gap: 10px; margin-top: 20px;">
+                <button class="btn-success" id="confirmAcceptBtn" style="flex:1;">✅ ACC Pesanan</button>
+                <button class="btn-danger" id="confirmRejectBtn" style="flex:1;">❌ TOLAK Pesanan</button>
+            </div>
+            <button class="btn-secondary" onclick="closeConfirmModal()" style="margin-top: 10px; width:100%;">Batal</button>
+        </div>
+    </div>
+    
+    <script>
+        // ==================== FIREBASE CONFIG ====================
+        const firebaseConfig = {
+            apiKey: "AIzaSyC1mep1L2wQjbBN1CNaAZ7iGW2kemE-osU",
+            authDomain: "rayy-all-web.firebaseapp.com",
+            databaseURL: "https://rayy-all-web-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "rayy-all-web",
+            storageBucket: "rayy-all-web.firebasestorage.app",
+            messagingSenderId: "491699101144",
+            appId: "1:491699101144:web:339bb960e0f8fc2956a6ad"
+        };
+        
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+        
+        // ==================== LOGIN SYSTEM ====================
+        // Ganti username dan password sesuai keinginan Anda
+        const ADMIN_USERNAME = "rayy";
+        const ADMIN_PASSWORD = "rayy";
+        
+        function checkLoginStatus() {
+            const isLoggedIn = localStorage.getItem("adminLoggedIn");
+            if (isLoggedIn === "true") {
+                document.getElementById("loginContainer").style.display = "none";
+                document.getElementById("adminPanel").style.display = "block";
+                initAdminPanel();
+            } else {
+                document.getElementById("loginContainer").style.display = "flex";
+                document.getElementById("adminPanel").style.display = "none";
+            }
+        }
+        
+        function handleAdminLogin() {
+            const username = document.getElementById("adminUsername").value.trim();
+            const password = document.getElementById("adminPassword").value;
+            const errorDiv = document.getElementById("loginError");
+            
+            if (username === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
+                localStorage.setItem("adminLoggedIn", "true");
+                errorDiv.classList.remove("show");
+                document.getElementById("loginContainer").style.display = "none";
+                document.getElementById("adminPanel").style.display = "block";
+                initAdminPanel();
+            } else {
+                errorDiv.innerHTML = "<i class='fas fa-exclamation-triangle'></i> Username atau password salah!";
+                errorDiv.classList.add("show");
+            }
+        }
+        
+        function handleLogout() {
+            localStorage.removeItem("adminLoggedIn");
+            location.reload();
+        }
+        
+        // ==================== TELEGRAM BOT ====================
+        const TELEGRAM_BOT_TOKEN = '8352764997:AAEP5JE2llOvuoNFoJvDlATOl2Mrzo4VZ-M';
+        const TELEGRAM_CHAT_ID = '8352764997';
+        
+        async function sendToTelegram(message) {
+            try {
+                await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text: message, parse_mode: 'HTML' })
+                });
+            } catch (error) { console.error('Telegram error:', error); }
+        }
+        
+        let products = [], users = [], slides = [], orders = [], allTransactions = [], currentOrderId = null, currentAction = null;
+        
+        // ==================== TAB NAVIGATION ====================
+        function initTabs() {
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    document.querySelectorAll('.tab-pane').forEach(pane => pane.classList.remove('active'));
+                    document.getElementById(`tab-${btn.getAttribute('data-tab')}`).classList.add('active');
+                    if (btn.getAttribute('data-tab') === 'livechat') loadAdminLiveChat();
+                    if (btn.getAttribute('data-tab') === 'chatowner') loadUserListForChat();
+                });
+            });
+        }
+        
+        // ==================== STATISTIK ====================
+        async function updateStats() {
+            const productSnap = await database.ref('products').once('value');
+            document.getElementById('totalProducts').innerText = productSnap.val() ? Object.keys(productSnap.val()).length : 0;
+            const userSnap = await database.ref('users').once('value');
+            document.getElementById('totalUsers').innerText = userSnap.val() ? Object.keys(userSnap.val()).length : 0;
+            const orderSnap = await database.ref('sewa_orders').once('value');
+            const ordersData = orderSnap.val();
+            if (ordersData) document.getElementById('pendingOrders').innerText = Object.values(ordersData).filter(o => o.status === 'pending').length;
+            const chatRoomSnap = await database.ref('chat_room').once('value');
+            document.getElementById('totalChatRoom').innerText = chatRoomSnap.val() ? Object.keys(chatRoomSnap.val()).length : 0;
+            const chatOwnerSnap = await database.ref('chat_owner_web').once('value');
+            document.getElementById('totalChatOwner').innerText = chatOwnerSnap.val() ? Object.keys(chatOwnerSnap.val()).length : 0;
+            const slideSnap = await database.ref('settings/slides').once('value');
+            document.getElementById('totalSlides').innerText = slideSnap.val() ? Object.keys(slideSnap.val()).length : 0;
+        }
+        
+        // ==================== KECERAHAN ====================
+        async function loadBrightness() {
+            const snapshot = await database.ref('settings/brightness').once('value');
+            const brightness = snapshot.val();
+            if (brightness) { const percent = Math.round((brightness.opacity || 0.5) * 100); document.getElementById('brightnessSlider').value = percent; document.getElementById('brightnessValue').innerText = percent + '%'; }
+        }
+        window.saveBrightness = async function() {
+            const percent = parseInt(document.getElementById('brightnessSlider').value);
+            await database.ref('settings/brightness').set({ opacity: percent / 100, percent, updatedAt: new Date().toISOString() });
+            showToast(`Kecerahan diubah menjadi ${percent}%`);
+        };
+        document.getElementById('brightnessSlider').addEventListener('input', function() { document.getElementById('brightnessValue').innerText = this.value + '%'; });
+        
+        // ==================== POPUP SETTINGS ====================
+        async function loadPopupSettings() {
+            const snapshot = await database.ref('settings/popup').once('value');
+            const popup = snapshot.val();
+            if (popup) {
+                document.getElementById('popupEnabled').value = popup.enabled ? 'true' : 'false';
+                document.getElementById('popupTitle').value = popup.title || 'Channel WhatsApp';
+                document.getElementById('popupDesc').value = popup.desc || 'Gabung ke Channel WhatsApp kami sekarang!';
+                document.getElementById('popupBtnText').value = popup.btnText || 'Gabung Channel';
+                document.getElementById('popupLink').value = popup.link || '';
+                updatePopupPreview();
+            }
+        }
+        function updatePopupPreview() {
+            document.getElementById('previewTitle').innerText = document.getElementById('popupTitle').value || 'Channel WhatsApp';
+            document.getElementById('previewDesc').innerHTML = document.getElementById('popupDesc').value.replace(/\n/g, '<br>') || 'Gabung ke Channel WhatsApp kami sekarang!';
+            document.getElementById('previewBtn').innerText = document.getElementById('popupBtnText').value || 'Gabung Channel';
+        }
+        document.getElementById('popupTitle').addEventListener('input', updatePopupPreview);
+        document.getElementById('popupDesc').addEventListener('input', updatePopupPreview);
+        document.getElementById('popupBtnText').addEventListener('input', updatePopupPreview);
+        window.savePopupSettings = async function() {
+            await database.ref('settings/popup').set({
+                enabled: document.getElementById('popupEnabled').value === 'true',
+                title: document.getElementById('popupTitle').value,
+                desc: document.getElementById('popupDesc').value,
+                btnText: document.getElementById('popupBtnText').value,
+                link: document.getElementById('popupLink').value,
+                updatedAt: new Date().toISOString()
+            });
+            showToast("Pengaturan Pop-up disimpan!");
+        };
+        
+        // ==================== SLIDES ====================
+        function loadSlides() {
+            database.ref('settings/slides').on('value', (snapshot) => {
+                const data = snapshot.val();
+                slides = data ? Object.keys(data).map(key => ({ id: key, ...data[key] })) : [];
+                renderSlidesList();
+                updateStats();
+            });
+        }
+        function renderSlidesList() {
+            const container = document.getElementById('slidesList');
+            if (slides.length === 0) { container.innerHTML = '<div style="padding:20px;text-align:center;">Belum ada thumbnail</div>'; return; }
+            container.innerHTML = slides.map(slide => `<div class="slide-item"><div class="flex-row"><img src="${escapeHtml(slide.imageUrl)}" class="thumbnail-preview" onerror="this.src='https://via.placeholder.com/60x40'"><div>${escapeHtml(slide.link || 'Tanpa link')}</div></div><button class="btn-danger" onclick="deleteSlide('${slide.id}')">Hapus</button></div>`).join('');
+        }
+        window.addSlide = async function() {
+            const imageUrl = document.getElementById('slideImageUrl').value.trim();
+            const link = document.getElementById('slideLink').value.trim();
+            if (!imageUrl) { showToast("URL gambar wajib diisi!"); return; }
+            await database.ref('settings/slides').push({ imageUrl, link, createdAt: Date.now() });
+            document.getElementById('slideImageUrl').value = ''; document.getElementById('slideLink').value = '';
+            showToast("Thumbnail ditambahkan!");
+        };
+        window.deleteSlide = async function(id) { if (confirm("Hapus thumbnail?")) { await database.ref(`settings/slides/${id}`).remove(); showToast("Thumbnail dihapus!"); } };
+        
+        // ==================== PRODUK ====================
+        function loadProducts() {
+            database.ref('products').on('value', (snapshot) => {
+                const data = snapshot.val();
+                products = data ? Object.keys(data).map(key => ({ id: key, ...data[key] })) : [];
+                renderProductList();
+                updateStats();
+            });
+        }
+        function renderProductList() {
+            const container = document.getElementById('productList');
+            if (products.length === 0) { container.innerHTML = '<div style="text-align:center;padding:20px;">Belum ada produk</div>'; return; }
+            container.innerHTML = products.map(prod => `<div class="product-item"><div>${prod.thumbnail ? `<img src="${escapeHtml(prod.thumbnail)}" class="thumbnail-preview">` : ''}<strong>${escapeHtml(prod.name)}</strong><br>Rp${prod.price} | Stok:${prod.stock} | ${prod.category}<div style="font-size:11px;">📌 ${escapeHtml(prod.pinMessage?.substring(0,30))}</div>${prod.linkDownload ? `<div style="font-size:11px;">🔗 ${escapeHtml(prod.linkDownload.substring(0,30))}</div>` : ''}</div><button class="btn-danger" onclick="deleteProduct('${prod.id}')">Hapus</button></div>`).join('');
+        }
+        window.addProduct = async function() {
+            const name = document.getElementById('prodName').value.trim();
+            const category = document.getElementById('prodCat').value;
+            const price = parseInt(document.getElementById('prodPrice').value);
+            const stock = parseInt(document.getElementById('prodStock').value);
+            const pinMessage = document.getElementById('prodPinMsg').value.trim();
+            const thumbnail = document.getElementById('prodThumbnail').value.trim();
+            const linkDownload = document.getElementById('prodLinkDownload').value.trim();
+            if (!name || isNaN(price) || isNaN(stock)) { showToast("Isi semua field!"); return; }
+            if (category === 'script' && !linkDownload) { showToast("Link download wajib untuk produk SCRIPT!"); return; }
+            await database.ref('products').push().set({ name, category, price, stock, pinMessage: pinMessage || "Tidak ada pesan", thumbnail: thumbnail || null, linkDownload: category === 'script' ? linkDownload : null, createdAt: new Date().toISOString() });
+            showToast("Produk ditambahkan!");
+            document.getElementById('prodName').value = ''; document.getElementById('prodPrice').value = ''; document.getElementById('prodStock').value = ''; document.getElementById('prodPinMsg').value = ''; document.getElementById('prodThumbnail').value = ''; document.getElementById('prodLinkDownload').value = '';
+        };
+        window.deleteProduct = async function(id) { if (confirm("Hapus produk?")) { await database.ref(`products/${id}`).remove(); showToast("Produk dihapus!"); } };
+        window.resetToDefaultProducts = async function() {
+            if (confirm("RESET semua produk ke default?")) {
+                await database.ref('products').set(null);
+                const defaultProducts = [
+                    { name: "Sewa bot 1 hari", category: "sewa", price: 500, stock: 25, pinMessage: "✅ 24/7 nonstop | 1800+ fitur", thumbnail: null },
+                    { name: "Sewa bot 7 hari", category: "sewa", price: 5000, stock: 12, pinMessage: "⭐ Free premium untuk all admin", thumbnail: null },
+                    { name: "Script Auto Claim", category: "script", price: 25000, stock: 5, pinMessage: "Script termux + support", linkDownload: "https://www.mediafire.com/", thumbnail: null },
+                    { name: "Script Bot WhatsApp", category: "script", price: 45000, stock: 3, pinMessage: "Full source code", linkDownload: "https://www.mediafire.com/", thumbnail: null }
+                ];
+                for (const prod of defaultProducts) { await database.ref('products').push().set(prod); }
+                showToast("Reset ke default berhasil!");
+            }
+        };
+        document.getElementById('prodCat').addEventListener('change', function() { document.getElementById('sewaLinkGroup').style.display = this.value === 'script' ? 'block' : 'none'; });
+        
+        // ==================== PESANAN SEWA ====================
+        function loadOrders() {
+            database.ref('sewa_orders').on('value', (snapshot) => {
+                const data = snapshot.val();
+                orders = data ? Object.keys(data).map(key => ({ id: key, ...data[key] })) : [];
+                renderOrdersList();
+                updateStats();
+            });
+        }
+        
+        function renderOrdersList() {
+            const container = document.getElementById('ordersList');
+            const pendingOrders = orders.filter(o => o.status === 'pending');
+            if (pendingOrders.length === 0) { container.innerHTML = '<div style="text-align:center;padding:20px;">Tidak ada pesanan pending</div>'; return; }
+            container.innerHTML = pendingOrders.map(order => `
+                <div class="order-item pending">
+                    <div>
+                        <strong>${escapeHtml(order.username)}</strong><br>
+                        Produk: ${escapeHtml(order.productName)}<br>
+                        WA: ${escapeHtml(order.waNumber)}<br>
+                        Link Group: ${escapeHtml(order.waLink)}<br>
+                        Total: Rp ${order.amount?.toLocaleString() || 0}<br>
+                        ID Transaksi: <span class="history-id">${escapeHtml(order.transactionId || '-')}</span><br>
+                        <small>${new Date(order.createdAt).toLocaleString()}</small>
+                    </div>
+                    <div style="display:flex; gap:8px;">
+                        <button class="btn-success" onclick="openConfirmModal('${order.id}', 'accept')">✅ ACC</button>
+                        <button class="btn-danger" onclick="openConfirmModal('${order.id}', 'reject')">❌ TOLAK</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function openConfirmModal(orderId, action) {
+            currentOrderId = orderId;
+            currentAction = action;
+            const order = orders.find(o => o.id === orderId);
+            const modalTitle = document.getElementById('confirmModalTitle');
+            const messageField = document.getElementById('confirmMessage');
+            const linkField = document.getElementById('confirmLink');
+            
+            if (action === 'accept') {
+                modalTitle.innerHTML = '✅ ACC Pesanan - Kirim Pesan ke User';
+                messageField.placeholder = 'Tulis pesan untuk user...\n\nContoh: Pesanan Anda telah disetujui! Silakan cek WhatsApp Anda.';
+                linkField.placeholder = 'Link Akses / Link Group (opsional)';
+                linkField.style.display = 'block';
+            } else {
+                modalTitle.innerHTML = '❌ TOLAK Pesanan - Kirim Pesan ke User';
+                messageField.placeholder = 'Tulis alasan penolakan...';
+                linkField.style.display = 'none';
+            }
+            messageField.value = '';
+            linkField.value = '';
+            document.getElementById('confirmModal').classList.add('active');
+        }
+        
+        function closeConfirmModal() { document.getElementById('confirmModal').classList.remove('active'); currentOrderId = null; currentAction = null; }
+        
+        async function processConfirm() {
+            if (!currentOrderId) return;
+            const message = document.getElementById('confirmMessage').value.trim();
+            const link = document.getElementById('confirmLink').value.trim();
+            const order = orders.find(o => o.id === currentOrderId);
+            if (!message) { showToast("Pesan untuk user wajib diisi!"); return; }
+            let finalMessage = message;
+            if (currentAction === 'accept' && link) finalMessage += `\n\n🔗 Link Akses: ${link}`;
+            const status = currentAction === 'accept' ? 'success' : 'rejected';
+            await database.ref(`sewa_orders/${currentOrderId}`).update({ status, processedAt: new Date().toISOString(), confirmationMessage: finalMessage, confirmationShown: false });
+            const telegramMsg = `🔄 *PESANAN SEWA ${status === 'success' ? 'DISETUJUI' : 'DITOLAK'}* 🔄\n\n👤 *Username:* ${order.username}\n📦 *Produk:* ${order.productName}\n📝 *Pesan:* ${message.substring(0, 200)}${link ? `\n🔗 *Link:* ${link}` : ''}`;
+            await sendToTelegram(telegramMsg);
+            showToast(`Pesanan ${status === 'success' ? 'disetujui' : 'ditolak'}! Pesan sudah dikirim ke user.`);
+            closeConfirmModal();
+        }
+        document.getElementById('confirmAcceptBtn').onclick = processConfirm;
+        document.getElementById('confirmRejectBtn').onclick = processConfirm;
+        
+        // ==================== LIVE CHAT ROOM ====================
+        function loadAdminLiveChat() {
+            database.ref('chat_room').orderByChild('timestamp').limitToLast(100).on('child_added', (snapshot) => {
+                const msg = snapshot.val();
+                addAdminLiveChatMessage(msg);
+            });
+        }
+        function addAdminLiveChatMessage(msg) {
+            const container = document.getElementById('adminLiveChatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `livechat-message ${msg.userId === 'admin' ? 'admin' : 'user'}`;
+            messageDiv.innerHTML = `<div style="font-size:0.7rem; opacity:0.7;">${msg.userId === 'admin' ? '👑 Admin' : escapeHtml(msg.username)}</div><div>${escapeHtml(msg.text)}</div><div style="font-size:0.6rem; opacity:0.5; margin-top:4px;">${new Date(msg.timestamp).toLocaleTimeString()}</div>`;
+            container.appendChild(messageDiv);
+            container.scrollTop = container.scrollHeight;
+        }
+        window.sendAdminLiveChat = async function() {
+            const input = document.getElementById('adminLiveChatInput');
+            const text = input.value.trim();
+            if (!text) return;
+            await database.ref('chat_room').push({ userId: 'admin', username: 'Admin', role: 'admin', text: text, timestamp: Date.now() });
+            input.value = '';
+        };
+        
+        // ==================== CHAT OWNER ====================
+        async function loadUserListForChat() {
+            const userSnap = await database.ref('users').once('value');
+            const usersData = userSnap.val();
+            const select = document.getElementById('selectedUserChat');
+            select.innerHTML = '<option value="">-- Pilih User --</option>';
+            if (usersData) { Object.values(usersData).forEach(user => { select.innerHTML += `<option value="${escapeHtml(user.username)}">${escapeHtml(user.username)}</option>`; }); }
+        }
+        async function loadUserChat() {
+            const username = document.getElementById('selectedUserChat').value;
+            if (!username) return;
+            const userSnap = await database.ref('users').orderByChild('username').equalTo(username).once('value');
+            let userId = null;
+            userSnap.forEach((child) => { userId = child.key; });
+            if (!userId) return;
+            const chatRef = database.ref('chat_owner_web');
+            const snapshot = await chatRef.once('value');
+            const data = snapshot.val();
+            const container = document.getElementById('adminChatMessages');
+            container.innerHTML = '';
+            if (data) {
+                const messages = Object.values(data).filter(msg => msg.userId === userId).sort((a,b) => a.timestamp - b.timestamp);
+                messages.forEach(msg => {
+                    const msgDiv = document.createElement('div');
+                    msgDiv.className = msg.isFromUser ? 'user-msg-admin' : 'admin-msg';
+                    msgDiv.innerHTML = `<div style="font-size:0.7rem; opacity:0.7;">${msg.isFromUser ? escapeHtml(msg.username) : 'Admin'}</div><div>${escapeHtml(msg.text)}</div><div style="font-size:0.6rem; opacity:0.5; margin-top:4px;">${new Date(msg.timestamp).toLocaleTimeString()}</div>`;
+                    container.appendChild(msgDiv);
+                });
+                container.scrollTop = container.scrollHeight;
+            }
+            chatRef.on('child_added', (snapshot) => {
+                const msg = snapshot.val();
+                if (msg.userId === userId) {
+                    const msgDiv = document.createElement('div');
+                    msgDiv.className = msg.isFromUser ? 'user-msg-admin' : 'admin-msg';
+                    msgDiv.innerHTML = `<div style="font-size:0.7rem; opacity:0.7;">${msg.isFromUser ? escapeHtml(msg.username) : 'Admin'}</div><div>${escapeHtml(msg.text)}</div><div style="font-size:0.6rem; opacity:0.5; margin-top:4px;">${new Date(msg.timestamp).toLocaleTimeString()}</div>`;
+                    container.appendChild(msgDiv);
+                    container.scrollTop = container.scrollHeight;
+                }
+            });
+        }
+        window.sendAdminReply = async function() {
+            const input = document.getElementById('adminChatInput');
+            const text = input.value.trim();
+            const username = document.getElementById('selectedUserChat').value;
+            if (!text || !username) { showToast("Pilih user terlebih dahulu!"); return; }
+            const userSnap = await database.ref('users').orderByChild('username').equalTo(username).once('value');
+            let userId = null;
+            userSnap.forEach((child) => { userId = child.key; });
+            if (!userId) return;
+            await database.ref('chat_owner_web').push({ userId, username: 'Admin', text, timestamp: Date.now(), isFromUser: false, isAdmin: true });
+            input.value = '';
+            loadUserChat();
+        };
+        
+        // ==================== USER MANAGEMENT ====================
+        function loadUsers() {
+            database.ref('users').on('value', (snapshot) => {
+                const data = snapshot.val();
+                users = data ? Object.keys(data).map(key => ({ id: key, ...data[key] })) : [];
+                renderUserList(users);
+                updateStats();
+            });
+        }
+        function renderUserList(userList) {
+            const container = document.getElementById('userList');
+            if (userList.length === 0) { container.innerHTML = '<div style="text-align:center;padding:20px;">Belum ada user</div>'; return; }
+            container.innerHTML = userList.map(user => `<div class="user-item ${user.isBanned ? 'banned' : ''}"><div><strong>${escapeHtml(user.username)}</strong>${user.isBanned ? '<span class="badge badge-banned">BANNED</span>' : ''}${user.role === 'admin' ? '<span class="badge badge-admin">ADMIN</span>' : ''}${user.role === 'premium' ? '<span class="badge badge-premium">PREMIUM</span>' : ''}<br>Koin: ${user.koin || 0} | Level: ${user.level || 'ROOKIE'}<div style="font-size:10px;">ID: ${user.id?.substring(0,15)}...</div></div><div style="display:flex; gap:8px; flex-wrap:wrap;"><select class="role-select" onchange="updateRole('${user.id}', this.value)"><option value="member" ${user.role === 'member' ? 'selected' : ''}>Member</option><option value="premium" ${user.role === 'premium' ? 'selected' : ''}>Premium</option><option value="admin" ${user.role === 'admin' ? 'selected' : ''}>Admin</option></select><button class="btn-secondary" onclick="viewUserHistory('${escapeHtml(user.username)}')">📜 Riwayat</button>${!user.isBanned ? `<button class="btn-warning" onclick="banUser('${user.id}')">🔨 Ban</button>` : `<button class="btn-secondary" onclick="unbanUser('${user.id}')">🔓 Unban</button>`}<button class="btn-danger" onclick="deleteUser('${user.id}')">🗑 Hapus</button></div></div>`).join('');
+        }
+        window.viewUserHistory = function(username) { document.getElementById('searchTransaction').value = username; searchTransactions(); document.querySelector('.tab-btn[data-tab="transactions"]').click(); };
+        window.updateRole = async function(userId, newRole) { await database.ref(`users/${userId}`).update({ role: newRole }); showToast(`Role diubah menjadi ${newRole}`); };
+        window.banUser = async function(userId) { if (confirm("Ban user ini?")) { await database.ref(`users/${userId}`).update({ isBanned: true, deviceId: null }); showToast("User dibanned!"); } };
+        window.unbanUser = async function(userId) { await database.ref(`users/${userId}`).update({ isBanned: false }); showToast("User diunban!"); };
+        window.deleteUser = async function(userId) { if (confirm("Hapus permanen user?")) { await database.ref(`users/${userId}`).remove(); showToast("User dihapus!"); } };
+        window.searchUsers = function() { const keyword = document.getElementById('searchUser').value.toLowerCase(); if (!keyword) { renderUserList(users); return; } renderUserList(users.filter(u => u.username?.toLowerCase().includes(keyword))); };
+        window.editUserKoin = async function() {
+            const username = document.getElementById('editUsername').value.trim();
+            const newKoin = parseInt(document.getElementById('editKoin').value);
+            if (!username || isNaN(newKoin)) { showToast("Isi username dan koin!"); return; }
+            const snapshot = await database.ref('users').orderByChild('username').equalTo(username).once('value');
+            if (!snapshot.exists()) { showToast("User tidak ditemukan!"); return; }
+            snapshot.forEach(async (child) => { await database.ref(`users/${child.key}`).update({ koin: newKoin }); showToast(`Koin ${username} = ${newKoin}`); });
+            document.getElementById('editUsername').value = ''; document.getElementById('editKoin').value = '';
+        };
+        window.addKoinToUser = async function() {
+            const username = document.getElementById('addKoinUsername').value.trim();
+            const amount = parseInt(document.getElementById('addKoinAmount').value);
+            if (!username || isNaN(amount)) { showToast("Isi username dan jumlah!"); return; }
+            const snapshot = await database.ref('users').orderByChild('username').equalTo(username).once('value');
+            if (!snapshot.exists()) { showToast("User tidak ditemukan!"); return; }
+            snapshot.forEach(async (child) => { const current = child.val().koin || 0; await database.ref(`users/${child.key}`).update({ koin: current + amount }); showToast(`+${amount} koin untuk ${username}`); });
+            document.getElementById('addKoinUsername').value = ''; document.getElementById('addKoinAmount').value = '';
+        };
+        
+        // ==================== RIWAYAT TRANSAKSI ====================
+        async function loadAllTransactions() {
+            const snapshot = await database.ref('transactions').once('value');
+            const data = snapshot.val();
+            allTransactions = [];
+            if (data) {
+                for (const [userId, userTrans] of Object.entries(data)) {
+                    const userSnapshot = await database.ref(`users/${userId}`).once('value');
+                    const username = userSnapshot.val()?.username || userId.substring(0, 10);
+                    for (const [transId, trans] of Object.entries(userTrans)) { allTransactions.push({ id: transId, userId, username, ...trans }); }
+                }
+            }
+            allTransactions.sort((a, b) => b.timestamp - a.timestamp);
+            renderAllTransactions(allTransactions);
+        }
+        function renderAllTransactions(transactions) {
+            const container = document.getElementById('allTransactionsList');
+            if (transactions.length === 0) { container.innerHTML = '<div style="text-align:center;padding:20px;">Belum ada transaksi</div>'; return; }
+            container.innerHTML = transactions.map(trans => `<div class="history-item"><div><strong>${escapeHtml(trans.username)}</strong></div><div>${escapeHtml(trans.productName)}</div><div>Rp ${trans.amount?.toLocaleString() || 0}</div><div class="history-id">ID Transaksi: ${escapeHtml(trans.transactionId || '-')}</div><div><small>${new Date(trans.timestamp).toLocaleString()}</small></div><div><span class="badge badge-success">${trans.status || 'success'}</span></div></div>`).join('');
+        }
+        window.searchTransactions = function() {
+            const keyword = document.getElementById('searchTransaction').value.toLowerCase();
+            if (!keyword) { renderAllTransactions(allTransactions); return; }
+            renderAllTransactions(allTransactions.filter(t => t.username?.toLowerCase().includes(keyword) || t.transactionId?.toLowerCase().includes(keyword) || t.productName?.toLowerCase().includes(keyword)));
+        };
+        
+        // ==================== TAMPILAN ====================
+        async function loadAppearance() {
+            const snapshot = await database.ref('settings/appearance').once('value');
+            const colors = snapshot.val();
+            if (colors) { document.getElementById('accentColor').value = colors.accentColor || '#FFD700'; document.getElementById('accentSecondary').value = colors.accentSecondary || '#FF8C00'; }
+            const bgSnapshot = await database.ref('settings/background').once('value');
+            const bg = bgSnapshot.val();
+            if (bg) { document.getElementById('bgType').value = bg.type || 'video'; document.getElementById('bgUrl').value = bg.url || ''; }
+        }
+        window.saveAppearance = async function() { await database.ref('settings/appearance').set({ accentColor: document.getElementById('accentColor').value, accentSecondary: document.getElementById('accentSecondary').value, updatedAt: new Date().toISOString() }); showToast("Warna tersimpan!"); };
+        window.saveBackground = async function() { await database.ref('settings/background').set({ type: document.getElementById('bgType').value, url: document.getElementById('bgUrl').value, updatedAt: new Date().toISOString() }); showToast("Background tersimpan!"); };
+        
+        // ==================== HELPER ====================
+        function showToast(msg) { let toast = document.createElement('div'); toast.className = 'toast'; toast.innerHTML = msg; document.body.appendChild(toast); setTimeout(() => toast.remove(), 2000); }
+        function escapeHtml(str) { if (!str) return ""; return str.replace(/[&<>]/g, function(m) { if (m === '&') return '&amp;'; if (m === '<') return '&lt;'; if (m === '>') return '&gt;'; return m; }); }
+        
+        // ==================== INIT ADMIN PANEL ====================
+        function initAdminPanel() {
+            loadBrightness(); loadPopupSettings(); loadSlides(); loadProducts(); loadOrders(); loadUsers(); loadAllTransactions(); loadAppearance();
+            initTabs();
+        }
+        
+        // Check login status on page load
+        checkLoginStatus();
+        
+        // Enter key to login
+        document.getElementById("adminPassword").addEventListener("keypress", function(e) {
+            if (e.key === "Enter") handleAdminLogin();
+        });
+        document.getElementById("adminUsername").addEventListener("keypress", function(e) {
+            if (e.key === "Enter") handleAdminLogin();
+        });
+    </script>
+</body>
+</html>
