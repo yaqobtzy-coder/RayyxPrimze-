@@ -1092,9 +1092,9 @@
         firebase.initializeApp(firebaseConfig);
         const database = firebase.database();
         
-        // ==================== TELEGRAM BOT (FIX) ====================
+        // ==================== TELEGRAM BOT ====================
         const TELEGRAM_BOT_TOKEN = '8352764997:AAEP5JE2llOvuoNFoJvDlATOl2Mrzo4VZ-M';
-        const TELEGRAM_CHAT_ID = '7966336512';  // Chat ID yang sudah berhasil
+        const TELEGRAM_CHAT_ID = '7966336512';
         
         async function sendToTelegram(message) {
             try {
@@ -1135,6 +1135,7 @@
         let slides = [];
         let slideInterval;
         let popupShown = false;
+        let checkInterval = null;
         
         localStorage.setItem("deviceId", currentDeviceId);
         
@@ -1422,90 +1423,227 @@
             closeSewaForm();
             showLoading();
             try {
-                const response = await fetch(ZAKI_API_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: ZAKI_TOKEN, nominal: pendingProduct.price }) });
+                const response = await fetch(ZAKI_API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ token: ZAKI_TOKEN, nominal: pendingProduct.price })
+                });
                 const result = await response.json();
                 hideLoading();
-                if (result.code === 201 && result.status === "success") { pendingTransaction = result.data; showPaymentModal(result.data); }
-                else showToast("Gagal membuat pembayaran!");
-            } catch (error) { hideLoading(); showToast("Error koneksi!"); }
+                if (result.code === 201 && result.status === "success") {
+                    pendingTransaction = result.data;
+                    showPaymentModal(result.data);
+                } else {
+                    showToast("Gagal membuat pembayaran: " + (result.message || "Unknown error"));
+                }
+            } catch (error) {
+                hideLoading();
+                showToast("Error koneksi ke payment gateway!");
+                console.error(error);
+            }
         }
         
         async function buyScriptProduct() {
             if (!pendingProduct.linkDownload) { showToast("Link download tidak tersedia!"); return; }
             showLoading();
             try {
-                const response = await fetch(ZAKI_API_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: ZAKI_TOKEN, nominal: pendingProduct.price }) });
+                const response = await fetch(ZAKI_API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ token: ZAKI_TOKEN, nominal: pendingProduct.price })
+                });
                 const result = await response.json();
                 hideLoading();
-                if (result.code === 201 && result.status === "success") { pendingTransaction = result.data; showPaymentModal(result.data); }
-                else showToast("Gagal membuat pembayaran!");
-            } catch (error) { hideLoading(); showToast("Error koneksi!"); }
+                if (result.code === 201 && result.status === "success") {
+                    pendingTransaction = result.data;
+                    showPaymentModal(result.data);
+                } else {
+                    showToast("Gagal membuat pembayaran: " + (result.message || "Unknown error"));
+                }
+            } catch (error) {
+                hideLoading();
+                showToast("Error koneksi ke payment gateway!");
+                console.error(error);
+            }
         }
         
         function showPaymentModal(transaction) {
             const modal = document.getElementById("paymentModal");
             const paymentInfo = document.getElementById("paymentInfo");
-            paymentInfo.innerHTML = `<div style="text-align:center;"><p><strong>${escapeHtml(pendingProduct?.name)}</strong></p><p>Total Bayar: Rp ${transaction.rincian?.total_bayar?.toLocaleString() || 0}</p><p>ID Transaksi: <strong id="transactionId">${transaction.id_transaksi}</strong></p>${transaction.qris_image ? `<img src="${transaction.qris_image}" class="qris-image" alt="QRIS">` : ''}</div>`;
+            
+            paymentInfo.innerHTML = `
+                <div style="text-align:center;">
+                    <p><strong>${escapeHtml(pendingProduct?.name)}</strong></p>
+                    <p>Nominal: Rp ${transaction.rincian?.nominal_request?.toLocaleString() || 0}</p>
+                    <p>Kode Unik: ${transaction.rincian?.kode_unik || 0}</p>
+                    <p><strong>Total Bayar: Rp ${transaction.rincian?.total_bayar?.toLocaleString() || 0}</strong></p>
+                    <p>ID Transaksi: <strong id="transactionId" style="font-family:monospace;">${transaction.id_transaksi}</strong></p>
+                    <p style="font-size:12px; color:#ffc107;">Expired: ${new Date(transaction.expired_at).toLocaleString()}</p>
+                    ${transaction.qris_image ? `<img src="${transaction.qris_image}" class="qris-image" alt="QRIS" style="border-radius:20px; margin:15px auto;">` : ''}
+                    <p style="font-size:12px; margin-top:10px;">Scan QRIS di atas untuk membayar</p>
+                    <p style="font-size:11px; color:#ffd700;">Setelah bayar, klik tombol "Cek Status"</p>
+                </div>
+            `;
+            
             modal.classList.add("active");
+            
+            // Mulai auto cek setiap 5 detik (maks 12x = 1 menit)
+            if (checkInterval) clearInterval(checkInterval);
+            let checkCount = 0;
+            checkInterval = setInterval(async () => {
+                checkCount++;
+                if (checkCount > 12) {
+                    clearInterval(checkInterval);
+                    showToast("⏰ Waktu cek otomatis habis. Silakan cek manual.");
+                    return;
+                }
+                await autoCheckPaymentStatus();
+            }, 5000);
+        }
+        
+        async function autoCheckPaymentStatus() {
+            if (!pendingTransaction || !pendingTransaction.id_transaksi) return;
+            
+            try {
+                const response = await fetch(`${ZAKI_CHECK_URL}?idtopup=${pendingTransaction.id_transaksi}`);
+                const result = await response.json();
+                
+                console.log("Auto check result:", result);
+                
+                // SUCCESS: code 200 dan kategori_status SUCCESS
+                if (result.code === 200 && result.kategori_status === "SUCCESS") {
+                    clearInterval(checkInterval);
+                    await processSuccessfulPayment(result);
+                    return true;
+                }
+                // PENDING
+                else if (result.kategori_status === "PENDING") {
+                    // Belum bayar, diam saja
+                    console.log("⏳ Menunggu pembayaran...");
+                }
+                // NOT FOUND
+                else if (result.code === 404 || result.status === "not_found") {
+                    console.log("⏳ Transaksi belum ditemukan");
+                }
+                return false;
+            } catch (error) {
+                console.error("Auto check error:", error);
+                return false;
+            }
         }
         
         async function checkPaymentStatus() {
-            if (!pendingTransaction || !pendingTransaction.id_transaksi) { showToast("Tidak ada transaksi pending!"); return; }
+            if (!pendingTransaction || !pendingTransaction.id_transaksi) {
+                showToast("Tidak ada transaksi pending!");
+                return;
+            }
+            
             showLoading();
+            
             try {
                 const response = await fetch(`${ZAKI_CHECK_URL}?idtopup=${pendingTransaction.id_transaksi}`);
                 const result = await response.json();
                 hideLoading();
+                
+                console.log("Manual check result:", result);
+                
+                // SUCCESS
                 if (result.code === 200 && result.kategori_status === "SUCCESS") {
-                    showToast("✅ Pembayaran berhasil!");
-                    const productRef = database.ref(`products/${pendingProduct.id}`);
-                    const productSnap = await productRef.once('value');
-                    const product = productSnap.val();
-                    if (product && product.stock > 0) {
-                        await productRef.update({ stock: product.stock - 1 });
-                        const transactionId = pendingTransaction.id_transaksi;
-                        const historyRef = database.ref(`transactions/${currentUserId}`);
-                        await historyRef.push({ productName: pendingProduct.name, amount: pendingProduct.price, transactionId: transactionId, status: 'success', timestamp: Date.now() });
-                        
-                        if (pendingProduct.category === 'sewa' && pendingSewaData) {
-                            // Tampilkan popup "Data terkirim"
-                            showNotificationPopup('📋 Data Terkirim!', 'Data sewa Anda telah terkirim ke admin. Menunggu konfirmasi dari admin. Anda akan mendapat notifikasi jika disetujui.', 'info');
-                            
-                            // Kirim ke Telegram
-                            const telegramMessage = `🔔 *PESANAN SEWA BARU* 🔔\n\n👤 *Username:* ${currentUsername}\n📦 *Produk:* ${pendingProduct.name}\n💰 *Harga:* Rp ${pendingProduct.price}\n📱 *No WA:* ${pendingSewaData.waNumber}\n🔗 *Link Group:* ${pendingSewaData.waLink}\n🆔 *ID Transaksi:* ${transactionId}\n⏰ *Waktu:* ${new Date().toLocaleString()}`;
-                            await sendToTelegram(telegramMessage);
-                            
-                            // Simpan ke database sewa_orders
-                            await database.ref('sewa_orders').push({
-                                userId: currentUserId,
-                                username: currentUsername,
-                                productName: pendingProduct.name,
-                                productId: pendingProduct.id,
-                                waNumber: pendingSewaData.waNumber,
-                                waLink: pendingSewaData.waLink,
-                                amount: pendingProduct.price,
-                                transactionId: transactionId,
-                                status: 'pending',
-                                createdAt: new Date().toISOString()
-                            });
-                            showToast("Data sewa terkirim! Menunggu konfirmasi admin.");
-                        } else if (pendingProduct.category === 'script' && pendingProduct.linkDownload) {
-                            window.open(pendingProduct.linkDownload, '_blank');
-                            showToast(`✅ Berhasil membeli ${pendingProduct.name}!`);
-                        }
-                        
-                        const koinDidapat = Math.floor(pendingProduct.price / 100);
-                        await database.ref(`users/${currentUserId}`).update({ koin: (currentUserData.koin || 0) + koinDidapat });
-                        currentUserData.koin = (currentUserData.koin || 0) + koinDidapat;
-                        updateUserDisplay();
-                    }
-                    closePaymentModal();
-                } else { showToast("Pembayaran belum ditemukan. Silakan scan QRIS dan bayar."); }
-            } catch (error) { hideLoading(); showToast("Error mengecek status!"); }
+                    if (checkInterval) clearInterval(checkInterval);
+                    await processSuccessfulPayment(result);
+                }
+                // PENDING
+                else if (result.kategori_status === "PENDING") {
+                    showToast("⏳ Pembayaran masih pending. Silakan selesaikan pembayaran dan cek lagi.");
+                }
+                // NOT FOUND
+                else if (result.code === 404 || result.status === "not_found") {
+                    showToast("❌ Transaksi tidak ditemukan. Pastikan ID transaksi benar.");
+                }
+                else {
+                    showToast("❌ Pembayaran belum terdeteksi. Silakan scan QRIS dan bayar.");
+                }
+            } catch (error) {
+                hideLoading();
+                showToast("Error mengecek status pembayaran!");
+                console.error(error);
+            }
         }
         
-        function cancelOrder() { if (confirm("Batalkan pesanan?")) { pendingTransaction = null; pendingProduct = null; pendingSewaData = null; closePaymentModal(); showToast("Pesanan dibatalkan."); } }
-        function closePaymentModal() { document.getElementById("paymentModal").classList.remove("active"); pendingTransaction = null; }
+        async function processSuccessfulPayment(result) {
+            showToast("✅ Pembayaran berhasil dikonfirmasi!");
+            
+            const productRef = database.ref(`products/${pendingProduct.id}`);
+            const productSnap = await productRef.once('value');
+            const product = productSnap.val();
+            
+            if (product && product.stock > 0) {
+                await productRef.update({ stock: product.stock - 1 });
+                
+                const transactionId = pendingTransaction.id_transaksi;
+                const historyRef = database.ref(`transactions/${currentUserId}`);
+                await historyRef.push({
+                    productName: pendingProduct.name,
+                    amount: pendingProduct.price,
+                    transactionId: transactionId,
+                    status: 'success',
+                    timestamp: Date.now()
+                });
+                
+                if (pendingProduct.category === 'sewa' && pendingSewaData) {
+                    // Tampilkan popup "Data terkirim"
+                    showNotificationPopup('📋 Data Terkirim!', 'Data sewa Anda telah terkirim ke admin. Menunggu konfirmasi dari admin. Anda akan mendapat notifikasi jika disetujui.', 'info');
+                    
+                    // Kirim ke Telegram
+                    const telegramMessage = `🔔 *PESANAN SEWA BARU* 🔔\n\n👤 *Username:* ${currentUsername}\n📦 *Produk:* ${pendingProduct.name}\n💰 *Harga:* Rp ${pendingProduct.price}\n📱 *No WA:* ${pendingSewaData.waNumber}\n🔗 *Link Group:* ${pendingSewaData.waLink}\n🆔 *ID Transaksi:* ${transactionId}\n⏰ *Waktu:* ${new Date().toLocaleString()}`;
+                    await sendToTelegram(telegramMessage);
+                    
+                    // Simpan ke database sewa_orders
+                    await database.ref('sewa_orders').push({
+                        userId: currentUserId,
+                        username: currentUsername,
+                        productName: pendingProduct.name,
+                        productId: pendingProduct.id,
+                        waNumber: pendingSewaData.waNumber,
+                        waLink: pendingSewaData.waLink,
+                        amount: pendingProduct.price,
+                        transactionId: transactionId,
+                        status: 'pending',
+                        createdAt: new Date().toISOString()
+                    });
+                    showToast("Data sewa terkirim! Menunggu konfirmasi admin.");
+                } else if (pendingProduct.category === 'script' && pendingProduct.linkDownload) {
+                    window.open(pendingProduct.linkDownload, '_blank');
+                    showToast(`✅ Berhasil membeli ${pendingProduct.name}!`);
+                }
+                
+                const koinDidapat = Math.floor(pendingProduct.price / 100);
+                await database.ref(`users/${currentUserId}`).update({
+                    koin: (currentUserData.koin || 0) + koinDidapat
+                });
+                currentUserData.koin = (currentUserData.koin || 0) + koinDidapat;
+                updateUserDisplay();
+            }
+            
+            closePaymentModal();
+        }
+        
+        function cancelOrder() {
+            if (confirm("Batalkan pesanan?")) {
+                if (checkInterval) clearInterval(checkInterval);
+                pendingTransaction = null;
+                pendingProduct = null;
+                pendingSewaData = null;
+                closePaymentModal();
+                showToast("Pesanan dibatalkan.");
+            }
+        }
+        
+        function closePaymentModal() {
+            document.getElementById("paymentModal").classList.remove("active");
+            if (checkInterval) clearInterval(checkInterval);
+            pendingTransaction = null;
+        }
         
         function loadProducts() {
             database.ref('products').on('value', (snapshot) => {
