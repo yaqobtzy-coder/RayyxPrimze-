@@ -173,6 +173,15 @@
             color: white;
             cursor: pointer;
         }
+        .btn-warning {
+            background: #ffc107;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-weight: bold;
+            color: #1a1a2e;
+            cursor: pointer;
+        }
         .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
         @media (max-width: 700px) { .grid-2 { grid-template-columns: 1fr; } }
         
@@ -187,6 +196,10 @@
             flex-wrap: wrap;
             gap: 10px;
         }
+        .user-item.banned {
+            border-left: 3px solid #dc3545;
+            opacity: 0.7;
+        }
         .badge {
             display: inline-block;
             padding: 2px 8px;
@@ -195,6 +208,7 @@
         }
         .badge-banned { background: #dc3545; }
         .badge-admin { background: #ffd700; color: #1a1a2e; }
+        .badge-premium { background: #28a745; }
         .tab-menu {
             display: flex;
             gap: 10px;
@@ -275,6 +289,17 @@
         .maintenance-inactive {
             border-left: 4px solid #dc3545;
         }
+        .flex-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .history-id {
+            font-family: monospace;
+            font-size: 0.7rem;
+            color: #ffd700;
+        }
     </style>
 </head>
 <body>
@@ -312,7 +337,7 @@
             <div class="tab-menu">
                 <div class="tab-btn active" data-tab="maintenance">🔧 Maintenance</div>
                 <div class="tab-btn" data-tab="products">📦 Produk</div>
-                <div class="tab-btn" data-tab="users">👥 User</div>
+                <div class="tab-btn" data-tab="users">👥 User (Ban/Unban)</div>
                 <div class="tab-btn" data-tab="resellers">👨‍💼 Reseller</div>
                 <div class="tab-btn" data-tab="orders">📋 Pesanan Sewa</div>
                 <div class="tab-btn" data-tab="appearance">🎨 Tampilan</div>
@@ -395,10 +420,10 @@
                 </div>
             </div>
             
-            <!-- TAB USER -->
+            <!-- TAB USER (BAN/UNBAN) -->
             <div id="tab-users" class="tab-pane">
                 <div class="section">
-                    <h3><i class="fas fa-users"></i> Manajemen User</h3>
+                    <h3><i class="fas fa-users"></i> Manajemen User (Ban/Unban)</h3>
                     <div class="form-group"><input type="text" id="searchUser" placeholder="Cari username..." onkeyup="searchUsers()"></div>
                     <div id="userList"></div>
                 </div>
@@ -426,6 +451,10 @@
                 <div class="section">
                     <h3><i class="fas fa-user-tie"></i> Daftar Reseller</h3>
                     <div id="resellerList"></div>
+                    <div class="flex-row" style="margin-top: 15px; justify-content: space-between;">
+                        <button class="btn-danger" onclick="deleteAllResellers()" style="flex:1; margin-right: 10px;">🗑 Hapus Semua Reseller</button>
+                        <button class="btn-secondary" onclick="refreshResellers()" style="flex:1;">🔄 Refresh</button>
+                    </div>
                 </div>
             </div>
             
@@ -588,7 +617,6 @@
                 const endTime = new Date(webstore.endTime);
                 document.getElementById('webstoreMaintenanceTimer').value = endTime.toISOString().slice(0, 16);
             }
-            
             const adminSnap = await database.ref('settings/maintenance/admin').once('value');
             const admin = adminSnap.val() || {};
             document.getElementById('adminMaintenanceStatus').value = admin.active ? 'true' : 'false';
@@ -661,28 +689,67 @@
             document.getElementById('sewaLinkGroup').style.display = this.value === 'script' ? 'block' : 'none';
         });
         
-        // ==================== USER ====================
+        // ==================== USER (BAN/UNBAN) ====================
         function loadUsers() {
             database.ref('users').on('value', (snapshot) => {
                 const data = snapshot.val();
                 users = data ? Object.keys(data).map(key => ({ id: key, ...data[key] })) : [];
-                const container = document.getElementById('userList');
-                if (users.length === 0) { container.innerHTML = '<div style="text-align:center;padding:20px;">Belum ada user</div>'; return; }
-                container.innerHTML = users.map(user => `<div class="user-item"><div><strong>${escapeHtml(user.username)}</strong> ${user.isBanned ? '<span class="badge badge-banned">BANNED</span>' : ''}<br>Koin: ${user.koin || 0} | Role: ${user.role || 'member'}<div class="device-item">Device: ${user.deviceId ? user.deviceId.substring(0,20)+'...' : 'Tidak ada'}</div></div><div style="display:flex; gap:8px; flex-wrap:wrap;"><select onchange="updateUserRole('${user.id}', this.value)"><option value="member" ${user.role === 'member' ? 'selected' : ''}>Member</option><option value="premium" ${user.role === 'premium' ? 'selected' : ''}>Premium</option><option value="admin" ${user.role === 'admin' ? 'selected' : ''}>Admin</option></select><button class="btn-warning" onclick="resetUserDevice('${user.id}')">Hapus Device</button><button class="btn-danger" onclick="banUser('${user.id}')">Ban</button><button class="btn-danger" onclick="deleteUser('${user.id}')">Hapus</button></div></div>`).join('');
+                renderUserList(users);
                 updateStats();
             });
         }
         
+        function renderUserList(userList) {
+            const container = document.getElementById('userList');
+            if (userList.length === 0) { container.innerHTML = '<div style="text-align:center;padding:20px;">Belum ada user</div>'; return; }
+            container.innerHTML = userList.map(user => `
+                <div class="user-item ${user.isBanned ? 'banned' : ''}">
+                    <div>
+                        <strong>${escapeHtml(user.username)}</strong>
+                        ${user.isBanned ? '<span class="badge badge-banned">BANNED</span>' : ''}
+                        ${user.role === 'admin' ? '<span class="badge badge-admin">ADMIN</span>' : ''}
+                        ${user.role === 'premium' ? '<span class="badge badge-premium">PREMIUM</span>' : ''}
+                        <br>Koin: ${user.koin || 0} | Level: ${user.level || 'ROOKIE'}
+                        <div class="device-item">Device: ${user.deviceId ? user.deviceId.substring(0,20)+'...' : 'Tidak ada'}</div>
+                    </div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <select onchange="updateUserRole('${user.id}', this.value)">
+                            <option value="member" ${user.role === 'member' ? 'selected' : ''}>Member</option>
+                            <option value="premium" ${user.role === 'premium' ? 'selected' : ''}>Premium</option>
+                            <option value="admin" ${user.role === 'admin' ? 'selected' : ''}>Admin</option>
+                        </select>
+                        ${!user.isBanned ? 
+                            `<button class="btn-warning" onclick="banUser('${user.id}')" style="background:#dc3545;">🔨 Ban</button>` :
+                            `<button class="btn-success" onclick="unbanUser('${user.id}')">🔓 Unban</button>`
+                        }
+                        <button class="btn-warning" onclick="resetUserDevice('${user.id}')">📱 Reset Device</button>
+                        <button class="btn-danger" onclick="deleteUser('${user.id}')">🗑 Hapus</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
         window.updateUserRole = async function(userId, role) { await database.ref(`users/${userId}`).update({ role }); showToast("Role diubah"); };
         window.resetUserDevice = async function(userId) { await database.ref(`users/${userId}`).update({ deviceId: null }); showToast("Device direset"); };
-        window.banUser = async function(userId) { await database.ref(`users/${userId}`).update({ isBanned: true, deviceId: null }); showToast("User dibanned"); };
+        window.banUser = async function(userId) { 
+            if (confirm("Ban user ini?")) { 
+                await database.ref(`users/${userId}`).update({ isBanned: true, deviceId: null }); 
+                showToast("User dibanned"); 
+            } 
+        };
+        window.unbanUser = async function(userId) { 
+            if (confirm("Unban user ini?")) { 
+                await database.ref(`users/${userId}`).update({ isBanned: false }); 
+                showToast("User diunban"); 
+            } 
+        };
         window.deleteUser = async function(userId) { if(confirm("Hapus user?")){ await database.ref(`users/${userId}`).remove(); showToast("User dihapus"); } };
         window.searchUsers = function() {
             const keyword = document.getElementById('searchUser').value.toLowerCase();
             if (!keyword) { loadUsers(); return; }
             const filtered = users.filter(u => u.username?.toLowerCase().includes(keyword));
             const container = document.getElementById('userList');
-            container.innerHTML = filtered.map(user => `<div class="user-item"><div><strong>${escapeHtml(user.username)}</strong><br>Koin: ${user.koin}</div></div>`).join('');
+            container.innerHTML = filtered.map(user => `<div class="user-item"><div><strong>${escapeHtml(user.username)}</strong><br>Koin: ${user.koin}</div><div><button class="btn-success" onclick="unbanUser('${user.id}')">Unban</button><button class="btn-danger" onclick="banUser('${user.id}')">Ban</button></div></div>`).join('');
         };
         
         window.editUserKoin = async function() {
@@ -706,11 +773,25 @@
             database.ref('resellers').on('value', (snapshot) => {
                 const data = snapshot.val();
                 resellers = data ? Object.keys(data).map(key => ({ id: key, ...data[key] })) : [];
-                const container = document.getElementById('resellerList');
-                if (resellers.length === 0) { container.innerHTML = '<div style="text-align:center;padding:20px;">Belum ada reseller</div>'; return; }
-                container.innerHTML = resellers.map(res => `<div class="reseller-item"><div><strong>${escapeHtml(res.username)}</strong><br>Dibuat: ${new Date(res.createdAt).toLocaleString()}</div><div><button class="btn-danger" onclick="deleteReseller('${res.id}')">Hapus</button></div></div>`).join('');
+                renderResellerList();
                 updateStats();
             });
+        }
+        
+        function renderResellerList() {
+            const container = document.getElementById('resellerList');
+            if (resellers.length === 0) { container.innerHTML = '<div style="text-align:center;padding:20px;">Belum ada reseller</div>'; return; }
+            container.innerHTML = resellers.map(res => `
+                <div class="reseller-item">
+                    <div>
+                        <strong>${escapeHtml(res.username)}</strong><br>
+                        Dibuat: ${new Date(res.createdAt).toLocaleString()}
+                    </div>
+                    <div style="display:flex; gap:8px;">
+                        <button class="btn-danger" onclick="deleteReseller('${res.id}')">Hapus</button>
+                    </div>
+                </div>
+            `).join('');
         }
         
         window.createReseller = async function() {
@@ -725,7 +806,30 @@
             document.getElementById('resellerPassword').value = '';
         };
         
-        window.deleteReseller = async function(id) { if(confirm("Hapus reseller?")){ await database.ref(`resellers/${id}`).remove(); showToast("Reseller dihapus"); } };
+        window.deleteReseller = async function(id) { 
+            if (confirm("Hapus reseller ini?")) { 
+                await database.ref(`resellers/${id}`).remove(); 
+                showToast("Reseller dihapus"); 
+            } 
+        };
+        
+        window.deleteAllResellers = async function() {
+            if (confirm("⚠️ PERINGATAN! Ini akan menghapus SEMUA reseller. Lanjutkan?")) {
+                const confirmText = prompt("Ketik 'HAPUS SEMUA' untuk konfirmasi:");
+                if (confirmText === "HAPUS SEMUA") {
+                    await database.ref('resellers').set(null);
+                    showToast("Semua reseller telah dihapus!");
+                    loadResellers();
+                } else {
+                    showToast("Penghapusan dibatalkan");
+                }
+            }
+        };
+        
+        window.refreshResellers = function() {
+            loadResellers();
+            showToast("Daftar reseller di-refresh");
+        };
         
         // ==================== PESANAN SEWA ====================
         function loadOrders() {

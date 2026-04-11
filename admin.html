@@ -16,6 +16,35 @@
             color: #fff;
             min-height: 100vh;
         }
+        
+        /* MAINTENANCE MODE */
+        .maintenance-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            text-align: center;
+        }
+        .maintenance-card {
+            background: rgba(15, 15, 35, 0.85);
+            backdrop-filter: blur(15px);
+            border-radius: 48px;
+            padding: 40px 32px;
+            border: 1px solid rgba(255, 215, 0, 0.25);
+            max-width: 450px;
+            width: 100%;
+        }
+        .maintenance-card i {
+            font-size: 4rem;
+            color: #ffd700;
+            margin-bottom: 20px;
+        }
+        .maintenance-card h1 {
+            font-size: 1.8rem;
+            margin-bottom: 16px;
+        }
+        
         .login-container {
             display: flex;
             justify-content: center;
@@ -327,7 +356,6 @@
             width: 100%;
         }
         
-        /* Chat Admin */
         .chat-container {
             background: rgba(0,0,0,0.6);
             backdrop-filter: blur(12px);
@@ -399,7 +427,6 @@
             margin-bottom: 10px;
         }
         
-        /* Tombol Rayy Control */
         .control-link {
             position: fixed;
             bottom: 20px;
@@ -421,114 +448,123 @@
     </style>
 </head>
 <body>
-    <!-- LOGIN FORM -->
-    <div id="loginContainer" class="login-container">
-        <div class="login-card">
-            <h1><i class="fas fa-user-shield"></i> Admin Panel</h1>
-            <p>Masuk untuk mengakses panel</p>
-            <div id="loginError" class="error-msg"></div>
-            <div class="form-group">
-                <input type="text" id="adminUsername" placeholder="Username">
+    <!-- MAINTENANCE MODE -->
+    <div id="maintenanceMode" style="display: none;">
+        <div class="maintenance-container">
+            <div class="maintenance-card">
+                <i class="fas fa-tools"></i>
+                <h1>Sedang Maintenance</h1>
+                <p id="maintenanceMessage">Admin panel sedang dalam perbaikan. Mohon kembali lagi nanti.</p>
+                <p id="maintenanceTimer"></p>
+                <small>Terima kasih atas pengertiannya 🙏</small>
             </div>
-            <div class="form-group">
-                <input type="password" id="adminPassword" placeholder="Password">
-            </div>
-            <button class="btn-login" onclick="handleLogin()">MASUK</button>
         </div>
     </div>
     
-    <!-- ADMIN PANEL -->
-    <div id="adminPanel" style="display: none;">
-        <div class="admin-container">
-            <div class="admin-header">
+    <!-- NORMAL APP -->
+    <div id="normalApp">
+        <div id="loginContainer" class="login-container">
+            <div class="login-card">
                 <h1><i class="fas fa-user-shield"></i> Admin Panel</h1>
-                <p id="panelDescription">Kelola Produk & Chat User</p>
-                <span class="role-badge-header" id="roleBadge"></span>
-                <button class="logout-btn" onclick="handleLogout()">Logout</button>
+                <p>Masuk untuk mengakses panel</p>
+                <div id="loginError" class="error-msg"></div>
+                <div class="form-group">
+                    <input type="text" id="adminUsername" placeholder="Username">
+                </div>
+                <div class="form-group">
+                    <input type="password" id="adminPassword" placeholder="Password">
+                </div>
+                <button class="btn-login" onclick="handleLogin()">MASUK</button>
             </div>
-            
-            <div class="stats-grid">
-                <div class="stat-card"><i class="fas fa-box"></i><div class="stat-number" id="totalProducts">0</div><div>Produk</div></div>
-                <div class="stat-card"><i class="fas fa-clock"></i><div class="stat-number" id="pendingOrders">0</div><div>Pesanan Sewa</div></div>
-                <div class="stat-card"><i class="fas fa-comment"></i><div class="stat-number" id="totalChats">0</div><div>Chat User</div></div>
-            </div>
-            
-            <div class="tab-menu">
-                <div class="tab-btn active" data-tab="products">📦 Produk</div>
-                <div class="tab-btn" data-tab="orders">📋 Pesanan Sewa</div>
-                <div class="tab-btn" data-tab="chat">💬 Chat User</div>
-            </div>
-            
-            <!-- TAB PRODUK -->
-            <div id="tab-products" class="tab-pane active">
-                <div class="section">
-                    <h3><i class="fas fa-plus"></i> Tambah Produk Baru</h3>
-                    <div class="grid-2">
-                        <div>
-                            <div class="form-group"><input type="text" id="prodName" placeholder="Nama Produk"></div>
-                            <div class="form-group"><select id="prodCat"><option value="sewa">SEWA</option><option value="script">SCRIPT</option></select></div>
-                            <div class="form-group"><input type="number" id="prodPrice" placeholder="Harga (Rp)"></div>
-                            <div class="form-group"><input type="number" id="prodStock" placeholder="Stok"></div>
-                            <div class="form-group"><textarea id="prodPinMsg" rows="2" placeholder="Deskripsi"></textarea></div>
-                            <div class="form-group"><input type="text" id="prodThumbnail" placeholder="URL Thumbnail"></div>
-                            <div class="form-group" id="sewaLinkGroup" style="display:none;"><input type="text" id="prodLinkDownload" placeholder="Link Download (SCRIPT)"></div>
-                            <button class="btn-primary" onclick="addProduct()">+ Tambah Produk</button>
+        </div>
+        
+        <div id="adminPanel" style="display: none;">
+            <div class="admin-container">
+                <div class="admin-header">
+                    <h1><i class="fas fa-user-shield"></i> Admin Panel</h1>
+                    <p id="panelDescription">Kelola Produk & Chat User</p>
+                    <span class="role-badge-header" id="roleBadge"></span>
+                    <button class="logout-btn" onclick="handleLogout()">Logout</button>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card"><i class="fas fa-box"></i><div class="stat-number" id="totalProducts">0</div><div>Produk</div></div>
+                    <div class="stat-card"><i class="fas fa-clock"></i><div class="stat-number" id="pendingOrders">0</div><div>Pesanan Sewa</div></div>
+                    <div class="stat-card"><i class="fas fa-comment"></i><div class="stat-number" id="totalChats">0</div><div>Chat User</div></div>
+                </div>
+                
+                <div class="tab-menu">
+                    <div class="tab-btn active" data-tab="products">📦 Produk</div>
+                    <div class="tab-btn" data-tab="orders">📋 Pesanan Sewa</div>
+                    <div class="tab-btn" data-tab="chat">💬 Chat User</div>
+                </div>
+                
+                <div id="tab-products" class="tab-pane active">
+                    <div class="section">
+                        <h3><i class="fas fa-plus"></i> Tambah Produk Baru</h3>
+                        <div class="grid-2">
+                            <div>
+                                <div class="form-group"><input type="text" id="prodName" placeholder="Nama Produk"></div>
+                                <div class="form-group"><select id="prodCat"><option value="sewa">SEWA</option><option value="script">SCRIPT</option></select></div>
+                                <div class="form-group"><input type="number" id="prodPrice" placeholder="Harga (Rp)"></div>
+                                <div class="form-group"><input type="number" id="prodStock" placeholder="Stok"></div>
+                                <div class="form-group"><textarea id="prodPinMsg" rows="2" placeholder="Deskripsi"></textarea></div>
+                                <div class="form-group"><input type="text" id="prodThumbnail" placeholder="URL Thumbnail"></div>
+                                <div class="form-group" id="sewaLinkGroup" style="display:none;"><input type="text" id="prodLinkDownload" placeholder="Link Download (SCRIPT)"></div>
+                                <button class="btn-primary" onclick="addProduct()">+ Tambah Produk</button>
+                            </div>
                         </div>
                     </div>
-                </div>
-                <div class="section">
-                    <h3><i class="fas fa-list"></i> Daftar Produk</h3>
-                    <div id="productList"></div>
-                    <button class="btn-secondary" onclick="resetToDefaultProducts()" style="margin-top:10px;">↺ Reset ke Default</button>
-                </div>
-            </div>
-            
-            <!-- TAB PESANAN SEWA -->
-            <div id="tab-orders" class="tab-pane">
-                <div class="section">
-                    <h3><i class="fas fa-clock"></i> Pesanan Sewa</h3>
-                    <div id="ordersList"></div>
-                </div>
-            </div>
-            
-            <!-- TAB CHAT USER -->
-            <div id="tab-chat" class="tab-pane">
-                <div class="section">
-                    <h3><i class="fas fa-comments"></i> Chat dengan User</h3>
-                    <div class="form-group">
-                        <label>Pilih User</label>
-                        <select id="selectedUser" class="user-select" onchange="loadUserChat()">
-                            <option value="">-- Pilih User --</option>
-                        </select>
+                    <div class="section">
+                        <h3><i class="fas fa-list"></i> Daftar Produk</h3>
+                        <div id="productList"></div>
+                        <button class="btn-secondary" onclick="resetToDefaultProducts()" style="margin-top:10px;">↺ Reset ke Default</button>
                     </div>
-                    <div class="chat-container">
-                        <div class="chat-messages" id="chatMessages"></div>
-                        <div class="chat-input-area">
-                            <input type="text" id="chatInput" placeholder="Ketik balasan...">
-                            <button onclick="sendReply()"><i class="fas fa-paper-plane"></i></button>
+                </div>
+                
+                <div id="tab-orders" class="tab-pane">
+                    <div class="section">
+                        <h3><i class="fas fa-clock"></i> Pesanan Sewa</h3>
+                        <div id="ordersList"></div>
+                    </div>
+                </div>
+                
+                <div id="tab-chat" class="tab-pane">
+                    <div class="section">
+                        <h3><i class="fas fa-comments"></i> Chat dengan User</h3>
+                        <div class="form-group">
+                            <label>Pilih User</label>
+                            <select id="selectedUser" class="user-select" onchange="loadUserChat()">
+                                <option value="">-- Pilih User --</option>
+                            </select>
+                        </div>
+                        <div class="chat-container">
+                            <div class="chat-messages" id="chatMessages"></div>
+                            <div class="chat-input-area">
+                                <input type="text" id="chatInput" placeholder="Ketik balasan...">
+                                <button onclick="sendReply()"><i class="fas fa-paper-plane"></i></button>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
-    
-    <!-- TOMBOL RAYY CONTROL (Pojok Kiri Bawah) -->
-    <div class="control-link" onclick="window.open('control.html', '_blank')">
-        <i class="fas fa-crown"></i> RAYY CONTROL
-    </div>
-    
-    <!-- MODAL KONFIRMASI -->
-    <div id="confirmModal" class="confirm-modal">
-        <div class="confirm-modal-content">
-            <h3 id="confirmModalTitle" style="color:#ffd700; text-align:center;">Konfirmasi</h3>
-            <div class="form-group"><label>Pesan untuk User</label><textarea id="confirmMessage" rows="4"></textarea></div>
-            <div class="form-group"><label>Link (opsional)</label><input type="text" id="confirmLink" placeholder="https://..."></div>
-            <div style="display:flex; gap:10px; margin-top:20px;">
-                <button class="btn-success" id="confirmAcceptBtn" style="flex:1;">ACC</button>
-                <button class="btn-danger" id="confirmRejectBtn" style="flex:1;">TOLAK</button>
+        
+        <div class="control-link" onclick="window.open('control.html', '_blank')">
+            <i class="fas fa-crown"></i> RAYY CONTROL
+        </div>
+        
+        <div id="confirmModal" class="confirm-modal">
+            <div class="confirm-modal-content">
+                <h3 id="confirmModalTitle" style="color:#ffd700; text-align:center;">Konfirmasi</h3>
+                <div class="form-group"><label>Pesan untuk User</label><textarea id="confirmMessage" rows="4"></textarea></div>
+                <div class="form-group"><label>Link (opsional)</label><input type="text" id="confirmLink" placeholder="https://..."></div>
+                <div style="display:flex; gap:10px; margin-top:20px;">
+                    <button class="btn-success" id="confirmAcceptBtn" style="flex:1;">ACC</button>
+                    <button class="btn-danger" id="confirmRejectBtn" style="flex:1;">TOLAK</button>
+                </div>
+                <button class="btn-secondary" onclick="closeConfirmModal()" style="margin-top:10px;">Batal</button>
             </div>
-            <button class="btn-secondary" onclick="closeConfirmModal()" style="margin-top:10px;">Batal</button>
         </div>
     </div>
     
@@ -545,6 +581,46 @@
         
         firebase.initializeApp(firebaseConfig);
         const database = firebase.database();
+        
+        // ==================== MAINTENANCE CHECK ====================
+        function checkMaintenance() {
+            database.ref('settings/maintenance/admin').on('value', (snapshot) => {
+                const data = snapshot.val();
+                if (data && data.active === true) {
+                    const endTime = data.endTime ? new Date(data.endTime) : null;
+                    if (endTime && endTime > new Date()) {
+                        document.getElementById('maintenanceMode').style.display = 'flex';
+                        document.getElementById('normalApp').style.display = 'none';
+                        document.getElementById('maintenanceMessage').innerText = data.message || 'Admin panel sedang dalam perbaikan.';
+                        if (data.endTime) {
+                            const timerInterval = setInterval(() => {
+                                const now = new Date();
+                                const diff = endTime - now;
+                                if (diff <= 0) {
+                                    clearInterval(timerInterval);
+                                    location.reload();
+                                } else {
+                                    const hours = Math.floor(diff / (1000 * 60 * 60));
+                                    const minutes = Math.floor((diff % (3600000)) / 60000);
+                                    const seconds = Math.floor((diff % 60000) / 1000);
+                                    document.getElementById('maintenanceTimer').innerHTML = `⏰ Selesai dalam: ${hours}h ${minutes}m ${seconds}s`;
+                                }
+                            }, 1000);
+                        }
+                    } else if (data.active === true && !data.endTime) {
+                        document.getElementById('maintenanceMode').style.display = 'flex';
+                        document.getElementById('normalApp').style.display = 'none';
+                        document.getElementById('maintenanceMessage').innerText = data.message || 'Admin panel sedang dalam perbaikan.';
+                    } else {
+                        document.getElementById('maintenanceMode').style.display = 'none';
+                        document.getElementById('normalApp').style.display = 'block';
+                    }
+                } else {
+                    document.getElementById('maintenanceMode').style.display = 'none';
+                    document.getElementById('normalApp').style.display = 'block';
+                }
+            });
+        }
         
         // Current user data
         let currentAdmin = null;
@@ -566,13 +642,12 @@
             } catch(e) { console.error(e); }
         }
         
-        // ==================== LOGIN (Support Admin & Reseller) ====================
+        // ==================== LOGIN ====================
         async function handleLogin() {
             const username = document.getElementById("adminUsername").value.trim();
             const password = document.getElementById("adminPassword").value;
             const errorDiv = document.getElementById("loginError");
             
-            // Cek di users (admin)
             const usersSnap = await database.ref('users').orderByChild('username').equalTo(username).once('value');
             if (usersSnap.exists()) {
                 let userId = null, userData = null;
@@ -598,7 +673,6 @@
                 }
             }
             
-            // Cek di resellers
             const resellerSnap = await database.ref('resellers').orderByChild('username').equalTo(username).once('value');
             if (resellerSnap.exists()) {
                 let resellerData = null;
@@ -888,6 +962,7 @@
         
         document.getElementById("adminPassword").addEventListener("keypress", e => { if(e.key === "Enter") handleLogin(); });
         checkLoginStatus();
+        checkMaintenance();
     </script>
 </body>
 </html>

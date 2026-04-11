@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Pembayaran | RayyxPrimze Store</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0a0a1a, #0f0f2a);
+            color: #ffffff;
+            min-height: 100vh;
+        }
+        #bgVideo {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -2;
+            opacity: 0.4;
+            pointer-events: none;
+        }
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(10,10,30,0.85), rgba(0,0,0,0.92));
+            z-index: -1;
+        }
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .payment-card {
+            background: rgba(15, 15, 35, 0.85);
+            backdrop-filter: blur(15px);
+            border-radius: 48px;
+            padding: 32px 28px;
+            border: 1px solid rgba(255, 215, 0, 0.25);
+            width: 100%;
+            text-align: center;
+        }
+        .logo {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+        .logo h1 {
+            font-size: 1.8rem;
+            background: linear-gradient(135deg, #FFD966, #FF8C00);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .status-icon {
+            width: 80px;
+            height: 80px;
+            background: #ffd700;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            transition: all 0.3s ease;
+        }
+        .status-icon i {
+            font-size: 3rem;
+            color: #0a0a1a;
+        }
+        .status-icon.success {
+            background: #28a745;
+        }
+        .status-icon.pending {
+            background: #ffc107;
+        }
+        .status-icon.error {
+            background: #dc3545;
+        }
+        .status-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+        .status-message {
+            font-size: 0.85rem;
+            opacity: 0.8;
+            margin-bottom: 20px;
+        }
+        .qris-image {
+            width: 100%;
+            max-width: 280px;
+            margin: 20px auto;
+            display: block;
+            border-radius: 20px;
+            background: white;
+            padding: 10px;
+        }
+        .transaction-details {
+            background: rgba(0,0,0,0.4);
+            border-radius: 20px;
+            padding: 16px;
+            margin: 20px 0;
+            text-align: left;
+        }
+        .transaction-details p {
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+        }
+        .transaction-details .label {
+            opacity: 0.6;
+        }
+        .transaction-details .value {
+            font-weight: 600;
+            color: #ffd700;
+        }
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .btn-primary {
+            flex: 1;
+            padding: 14px;
+            background: linear-gradient(95deg, #FFD700, #FF8C00);
+            border: none;
+            border-radius: 40px;
+            font-weight: 700;
+            color: #0a0a1a;
+            cursor: pointer;
+        }
+        .btn-secondary {
+            flex: 1;
+            padding: 14px;
+            background: transparent;
+            border: 1px solid rgba(255,215,0,0.3);
+            border-radius: 40px;
+            font-weight: 600;
+            color: #ffd700;
+            cursor: pointer;
+        }
+        .btn-cancel {
+            background: #dc3545;
+            border: none;
+            padding: 14px;
+            border-radius: 40px;
+            font-weight: 700;
+            color: white;
+            cursor: pointer;
+        }
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top: 2px solid #fff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 8px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .hidden {
+            display: none;
+        }
+        .countdown {
+            font-size: 0.8rem;
+            color: #ffc107;
+            margin-top: 10px;
+        }
+        .ceklis {
+            width: 80px;
+            height: 80px;
+            background: #28a745;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            animation: scaleIn 0.5s ease;
+        }
+        .ceklis i {
+            font-size: 3rem;
+            color: white;
+        }
+        @keyframes scaleIn {
+            0% { transform: scale(0); opacity: 0; }
+            80% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <video id="bgVideo" autoplay loop muted playsinline>
+        <source src="https://files.catbox.moe/t8a5ig.mp4" type="video/mp4">
+    </video>
+    <div class="overlay"></div>
+    
+    <div class="container">
+        <div class="payment-card">
+            <div class="logo">
+                <h1><i class="fas fa-crown"></i> RayyxPrimze</h1>
+                <p>PEMBAYARAN</p>
+            </div>
+            
+            <div id="statusArea">
+                <div id="statusIcon" class="status-icon pending">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div id="statusTitle" class="status-title">Menunggu Pembayaran</div>
+                <div id="statusMessage" class="status-message">Silakan scan QRIS di bawah untuk membayar</div>
+            </div>
+            
+            <div id="qrisArea">
+                <img id="qrisImage" class="qris-image" src="" alt="QRIS">
+            </div>
+            
+            <div id="transactionDetails" class="transaction-details">
+                <p><span class="label">Produk:</span> <span id="detailProduct" class="value">-</span></p>
+                <p><span class="label">Total Bayar:</span> <span id="detailAmount" class="value">Rp 0</span></p>
+                <p><span class="label">ID Transaksi:</span> <span id="detailTransactionId" class="value">-</span></p>
+                <p><span class="label">Tanggal:</span> <span id="detailDate" class="value">-</span></p>
+                <p><span class="label">Status:</span> <span id="detailStatus" class="value">Menunggu Pembayaran</span></p>
+            </div>
+            
+            <div id="countdownArea" class="countdown"></div>
+            
+            <div class="btn-group">
+                <button id="checkStatusBtn" class="btn-primary" onclick="checkPaymentStatus()">
+                    <i class="fas fa-sync-alt"></i> Cek Status
+                </button>
+                <button class="btn-secondary" onclick="goBack()">
+                    <i class="fas fa-arrow-left"></i> Kembali
+                </button>
+            </div>
+            <button id="cancelBtn" class="btn-cancel" style="margin-top:10px; width:100%;" onclick="cancelPayment()">
+                <i class="fas fa-times"></i> Batalkan Pesanan
+            </button>
+        </div>
+    </div>
+    
+    <div id="loadingOverlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:9999; display:none; justify-content:center; align-items:center; flex-direction:column;">
+        <div style="width:50px; height:50px; border:3px solid rgba(255,215,0,0.3); border-top:3px solid #FFD700; border-radius:50%; animation: spin 1s linear infinite;"></div>
+        <p style="margin-top:20px;">Memproses...</p>
+    </div>
+    
+    <style>
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+    
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyC1mep1L2wQjbBN1CNaAZ7iGW2kemE-osU",
+            authDomain: "rayy-all-web.firebaseapp.com",
+            databaseURL: "https://rayy-all-web-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "rayy-all-web",
+            storageBucket: "rayy-all-web.firebasestorage.app",
+            messagingSenderId: "491699101144",
+            appId: "1:491699101144:web:339bb960e0f8fc2956a6ad"
+        };
+        
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+        
+        // ZAKI STORE API
+        const ZAKI_API_URL = 'https://qris.zakki.store/topup';
+        const ZAKI_CHECK_URL = 'https://qris.zakki.store/cektopup';
+        const ZAKI_TOKEN = '13db95d8e39ea2';
+        
+        // TELEGRAM BOT
+        const TELEGRAM_BOT_TOKEN = '8352764997:AAEP5JE2llOvuoNFoJvDlATOl2Mrzo4VZ-M';
+        const TELEGRAM_CHAT_ID = '7966336512';
+        
+        async function sendToTelegram(message) {
+            try {
+                await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text: message, parse_mode: 'HTML' })
+                });
+            } catch (error) { console.error('Telegram error:', error); }
+        }
+        
+        // Ambil data dari localStorage
+        const orderData = JSON.parse(localStorage.getItem('pendingOrder'));
+        const sewaData = JSON.parse(localStorage.getItem('sewaData'));
+        const urlParams = new URLSearchParams(window.location.search);
+        const paymentType = urlParams.get('type') || 'sewa';
+        
+        let pendingTransaction = null;
+        let checkInterval = null;
+        let isSuccess = false;
+        
+        if (!orderData) {
+            window.location.href = 'index.html';
+        }
+        
+        // Tampilkan detail produk
+        document.getElementById('detailProduct').innerText = orderData.productName;
+        document.getElementById('detailAmount').innerText = 'Rp ' + orderData.productPrice.toLocaleString();
+        document.getElementById('detailDate').innerText = new Date().toLocaleString();
+        
+        async function createPayment() {
+            showLoading();
+            try {
+                const response = await fetch(ZAKI_API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ token: ZAKI_TOKEN, nominal: orderData.productPrice })
+                });
+                const result = await response.json();
+                hideLoading();
+                
+                if (result.code === 201 && result.status === "success") {
+                    pendingTransaction = result.data;
+                    
+                    // Tampilkan QRIS
+                    if (pendingTransaction.qris_image) {
+                        document.getElementById('qrisImage').src = pendingTransaction.qris_image;
+                    }
+                    document.getElementById('detailTransactionId').innerText = pendingTransaction.id_transaksi;
+                    
+                    // Mulai auto cek status
+                    startAutoCheck();
+                    
+                    // Set countdown expired
+                    if (pendingTransaction.expired_at) {
+                        const expiredTime = new Date(pendingTransaction.expired_at);
+                        startCountdown(expiredTime);
+                    }
+                } else {
+                    showError("Gagal membuat pembayaran: " + (result.message || "Unknown error"));
+                }
+            } catch (error) {
+                hideLoading();
+                showError("Error koneksi ke payment gateway!");
+                console.error(error);
+            }
+        }
+        
+        function startAutoCheck() {
+            if (checkInterval) clearInterval(checkInterval);
+            let checkCount = 0;
+            checkInterval = setInterval(async () => {
+                checkCount++;
+                if (checkCount > 24 || isSuccess) {
+                    if (checkCount > 24) {
+                        clearInterval(checkInterval);
+                    }
+                    return;
+                }
+                await autoCheckStatus();
+            }, 5000);
+        }
+        
+        async function autoCheckStatus() {
+            if (!pendingTransaction || !pendingTransaction.id_transaksi || isSuccess) return;
+            
+            try {
+                const response = await fetch(`${ZAKI_CHECK_URL}?idtopup=${pendingTransaction.id_transaksi}`);
+                const result = await response.json();
+                
+                if (result.code === 200 && result.kategori_status === "SUCCESS") {
+                    clearInterval(checkInterval);
+                    await processSuccess();
+                }
+            } catch (error) {
+                console.error("Auto check error:", error);
+            }
+        }
+        
+        async function checkPaymentStatus() {
+            if (!pendingTransaction || !pendingTransaction.id_transaksi) {
+                showError("Tidak ada transaksi pending!");
+                return;
+            }
+            
+            showLoading();
+            try {
+                const response = await fetch(`${ZAKI_CHECK_URL}?idtopup=${pendingTransaction.id_transaksi}`);
+                const result = await response.json();
+                hideLoading();
+                
+                if (result.code === 200 && result.kategori_status === "SUCCESS") {
+                    if (checkInterval) clearInterval(checkInterval);
+                    await processSuccess();
+                } else if (result.kategori_status === "PENDING") {
+                    showMessage("⏳ Pembayaran masih pending. Silakan selesaikan pembayaran.", "pending");
+                } else {
+                    showMessage("❌ Pembayaran belum terdeteksi. Silakan scan QRIS dan bayar.", "pending");
+                }
+            } catch (error) {
+                hideLoading();
+                showError("Error mengecek status pembayaran!");
+            }
+        }
+        
+        async function processSuccess() {
+            if (isSuccess) return;
+            isSuccess = true;
+            
+            // Tampilkan ceklis hijau
+            const statusIcon = document.getElementById('statusIcon');
+            const statusTitle = document.getElementById('statusTitle');
+            const statusMessage = document.getElementById('statusMessage');
+            
+            statusIcon.innerHTML = '<i class="fas fa-check"></i>';
+            statusIcon.classList.remove('pending');
+            statusIcon.classList.add('success');
+            statusTitle.innerText = 'Pembayaran Berhasil!';
+            statusMessage.innerText = 'Terima kasih, pembayaran Anda telah dikonfirmasi.';
+            document.getElementById('detailStatus').innerHTML = '<span style="color:#28a745;">✓ BERHASIL</span>';
+            
+            // Sembunyikan QRIS
+            document.getElementById('qrisArea').classList.add('hidden');
+            
+            // Kurangi stok produk
+            const productRef = database.ref(`products/${orderData.productId}`);
+            const productSnap = await productRef.once('value');
+            const product = productSnap.val();
+            
+            if (product && product.stock > 0) {
+                await productRef.update({ stock: product.stock - 1 });
+                
+                // Simpan ke riwayat transaksi
+                const historyRef = database.ref(`transactions/${orderData.userId}`);
+                await historyRef.push({
+                    productName: orderData.productName,
+                    amount: orderData.productPrice,
+                    transactionId: pendingTransaction.id_transaksi,
+                    status: 'success',
+                    timestamp: Date.now()
+                });
+                
+                if (paymentType === 'sewa' && sewaData) {
+                    // Kirim ke Telegram
+                    const telegramMessage = `🔔 *PESANAN SEWA BARU* 🔔\n\n👤 *Username:* ${orderData.username}\n📦 *Produk:* ${orderData.productName}\n💰 *Harga:* Rp ${orderData.productPrice}\n📱 *No WA:* ${sewaData.waNumber}\n🔗 *Link Group:* ${sewaData.waLink}\n🆔 *ID Transaksi:* ${pendingTransaction.id_transaksi}\n⏰ *Waktu:* ${new Date().toLocaleString()}`;
+                    await sendToTelegram(telegramMessage);
+                    
+                    // Simpan ke sewa_orders
+                    await database.ref('sewa_orders').push({
+                        userId: orderData.userId,
+                        username: orderData.username,
+                        productName: orderData.productName,
+                        productId: orderData.productId,
+                        waNumber: sewaData.waNumber,
+                        waLink: sewaData.waLink,
+                        amount: orderData.productPrice,
+                        transactionId: pendingTransaction.id_transaksi,
+                        status: 'pending',
+                        createdAt: new Date().toISOString()
+                    });
+                    
+                    // Tunggu konfirmasi admin (tidak langsung redirect)
+                    statusMessage.innerText = 'Pembayaran berhasil! Menunggu konfirmasi dari admin. Anda akan mendapat notifikasi jika disetujui.';
+                    
+                    // Ubah tombol
+                    document.getElementById('checkStatusBtn').innerHTML = '<i class="fas fa-home"></i> Kembali ke Store';
+                    document.getElementById('checkStatusBtn').onclick = () => { window.location.href = 'index.html'; };
+                    document.getElementById('cancelBtn').style.display = 'none';
+                    
+                } else if (paymentType === 'script') {
+                    // Langsung buka link download
+                    if (orderData.linkDownload) {
+                        window.open(orderData.linkDownload, '_blank');
+                    }
+                    statusMessage.innerText = 'Pembayaran berhasil! Anda akan diarahkan ke link download.';
+                    
+                    setTimeout(() => {
+                        window.location.href = 'index.html';
+                    }, 3000);
+                }
+                
+                // Tambah koin
+                const koinDidapat = Math.floor(orderData.productPrice / 100);
+                const userRef = database.ref(`users/${orderData.userId}`);
+                const userSnap = await userRef.once('value');
+                const currentKoin = userSnap.val()?.koin || 0;
+                await userRef.update({ koin: currentKoin + koinDidapat });
+            }
+        }
+        
+        function startCountdown(expiredTime) {
+            const countdownArea = document.getElementById('countdownArea');
+            const interval = setInterval(() => {
+                const now = new Date();
+                const diff = expiredTime - now;
+                
+                if (diff <= 0) {
+                    clearInterval(interval);
+                    countdownArea.innerHTML = '<i class="fas fa-clock"></i> QRIS telah kadaluarsa. Silakan buat pesanan baru.';
+                } else {
+                    const minutes = Math.floor(diff / 60000);
+                    const seconds = Math.floor((diff % 60000) / 1000);
+                    countdownArea.innerHTML = `<i class="fas fa-hourglass-half"></i> Sisa waktu: ${minutes}m ${seconds}s`;
+                }
+            }, 1000);
+        }
+        
+        function showLoading() {
+            document.getElementById('loadingOverlay').style.display = 'flex';
+        }
+        
+        function hideLoading() {
+            document.getElementById('loadingOverlay').style.display = 'none';
+        }
+        
+        function showError(msg) {
+            const statusIcon = document.getElementById('statusIcon');
+            const statusTitle = document.getElementById('statusTitle');
+            const statusMessage = document.getElementById('statusMessage');
+            
+            statusIcon.innerHTML = '<i class="fas fa-times"></i>';
+            statusIcon.classList.remove('pending');
+            statusIcon.classList.add('error');
+            statusTitle.innerText = 'Error!';
+            statusMessage.innerText = msg;
+            
+            hideLoading();
+        }
+        
+        function showMessage(msg, type) {
+            const statusMessage = document.getElementById('statusMessage');
+            statusMessage.innerText = msg;
+            hideLoading();
+        }
+        
+        function cancelPayment() {
+            if (confirm("Batalkan pesanan?")) {
+                if (checkInterval) clearInterval(checkInterval);
+                localStorage.removeItem('pendingOrder');
+                localStorage.removeItem('sewaData');
+                window.location.href = 'index.html';
+            }
+        }
+        
+        function goBack() {
+            window.location.href = 'index.html';
+        }
+        
+        // Mulai proses pembayaran
+        createPayment();
+    </script>
+</body>
+</html>

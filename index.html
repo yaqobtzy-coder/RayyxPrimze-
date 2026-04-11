@@ -248,7 +248,6 @@
             position: relative;
             text-align: center;
             border: 1px solid rgba(255, 215, 0, 0.4);
-            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
             animation: popupBounce 0.4s ease;
         }
         @keyframes popupBounce {
@@ -268,9 +267,7 @@
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            font-size: 1rem;
         }
-        .popup-close:hover { background: rgba(255,255,255,0.3); }
         .popup-icon {
             width: 80px;
             height: 80px;
@@ -306,7 +303,6 @@
             color: white;
             cursor: pointer;
             width: 100%;
-            font-size: 1rem;
         }
         
         .notification-popup {
@@ -338,7 +334,6 @@
             z-index: 1000;
             transition: 0.3s;
             padding: 20px;
-            overflow-y: auto;
             border-right: 1px solid rgba(255,215,0,0.2);
         }
         .sidebar.open { left: 0; }
@@ -675,6 +670,7 @@
         .role-badge.member { background: #28a745; }
         .role-badge.premium { background: #ffd700; color: #1a1a2e; }
         .role-badge.admin { background: #dc3545; }
+        .role-badge.reseller { background: #9C27B0; }
         .btn-logout {
             background: rgba(255,68,68,0.8);
             border: none;
@@ -788,6 +784,7 @@
     </video>
     <div class="overlay"></div>
     
+    <!-- MAINTENANCE MODE -->
     <div id="maintenanceMode" style="display: none;">
         <div class="maintenance-container">
             <div class="maintenance-card">
@@ -871,35 +868,6 @@
             <i class="fas fa-user-shield"></i> ADMIN
         </div>
         
-        <!-- MODALS -->
-        <div id="paymentModal" class="modal">
-            <div class="modal-content">
-                <h3 style="text-align:center;"><i class="fas fa-qrcode"></i> Pembayaran QRIS</h3>
-                <div id="paymentInfo"></div>
-                <div class="btn-group">
-                    <button class="btn-cancel" onclick="cancelOrder()">BATAL</button>
-                    <button class="btn-submit" onclick="checkPaymentStatus()">✅ Kirim & Cek Status</button>
-                </div>
-                <button class="btn-logout" onclick="closePaymentModal()" style="margin-top:10px;">Tutup</button>
-            </div>
-        </div>
-        
-        <div id="sewaFormModal" class="modal">
-            <div class="modal-content">
-                <h3 style="text-align:center;"><i class="fab fa-whatsapp"></i> Form Sewa</h3>
-                <div class="form-group">
-                    <input type="text" id="sewaWaNumber" placeholder="Nomor WhatsApp Aktif *">
-                </div>
-                <div class="form-group">
-                    <input type="text" id="sewaWaLink" placeholder="Link Group WhatsApp *">
-                </div>
-                <div class="btn-group">
-                    <button class="btn-cancel" onclick="closeSewaForm()">BATAL</button>
-                    <button class="btn-submit" onclick="submitSewaOrder()">LANJUT BAYAR</button>
-                </div>
-            </div>
-        </div>
-        
         <div id="loadingOverlay" class="loading-overlay">
             <div class="spinner"></div>
             <p style="margin-top:20px;">Memproses...</p>
@@ -922,37 +890,50 @@
         const database = firebase.database();
         
         // ==================== MAINTENANCE CHECK ====================
+        let maintenanceActive = false;
+        
         function checkMaintenance() {
             database.ref('settings/maintenance/webstore').on('value', (snapshot) => {
                 const data = snapshot.val();
                 if (data && data.active === true) {
                     const endTime = data.endTime ? new Date(data.endTime) : null;
                     if (endTime && endTime > new Date()) {
+                        maintenanceActive = true;
                         document.getElementById('maintenanceMode').style.display = 'flex';
                         document.getElementById('normalApp').style.display = 'none';
                         document.getElementById('maintenanceMessage').innerText = data.message || 'Web store sedang dalam perbaikan.';
-                        const timerInterval = setInterval(() => {
-                            const now = new Date();
-                            const diff = endTime - now;
-                            if (diff <= 0) {
-                                clearInterval(timerInterval);
-                                location.reload();
-                            } else {
-                                const hours = Math.floor(diff / (1000 * 60 * 60));
-                                const minutes = Math.floor((diff % (3600000)) / 60000);
-                                const seconds = Math.floor((diff % 60000) / 1000);
-                                document.getElementById('maintenanceTimer').innerHTML = `⏰ Selesai dalam: ${hours}h ${minutes}m ${seconds}s`;
-                            }
-                        }, 1000);
+                        if (data.endTime) {
+                            const timerInterval = setInterval(() => {
+                                const now = new Date();
+                                const diff = endTime - now;
+                                if (diff <= 0) {
+                                    clearInterval(timerInterval);
+                                    location.reload();
+                                } else {
+                                    const hours = Math.floor(diff / (1000 * 60 * 60));
+                                    const minutes = Math.floor((diff % (3600000)) / 60000);
+                                    const seconds = Math.floor((diff % 60000) / 1000);
+                                    document.getElementById('maintenanceTimer').innerHTML = `⏰ Selesai dalam: ${hours}h ${minutes}m ${seconds}s`;
+                                }
+                            }, 1000);
+                        }
                     } else if (data.active === true && !data.endTime) {
+                        maintenanceActive = true;
                         document.getElementById('maintenanceMode').style.display = 'flex';
                         document.getElementById('normalApp').style.display = 'none';
                         document.getElementById('maintenanceMessage').innerText = data.message || 'Web store sedang dalam perbaikan.';
                     } else {
+                        maintenanceActive = false;
                         document.getElementById('maintenanceMode').style.display = 'none';
                         document.getElementById('normalApp').style.display = 'block';
+                        if (currentUserId) {
+                            loadProducts();
+                            loadSlides();
+                            loadAdminsAndResellers();
+                        }
                     }
                 } else {
+                    maintenanceActive = false;
                     document.getElementById('maintenanceMode').style.display = 'none';
                     document.getElementById('normalApp').style.display = 'block';
                 }
@@ -971,7 +952,7 @@
             } catch (error) { console.error('Telegram error:', error); }
         }
         
-        // ==================== NOTIFICATION PERMISSION ====================
+        // ==================== NOTIFICATION ====================
         let notificationsEnabled = localStorage.getItem("notifications") === "true";
         
         function toggleNotifications() {
@@ -1003,27 +984,19 @@
         let currentUserData = null;
         let currentCategory = "semua";
         let currentDeviceId = localStorage.getItem("deviceId") || "device_" + Date.now() + "_" + Math.random().toString(36).substr(2, 10);
-        let pendingTransaction = null;
-        let pendingProduct = null;
-        let pendingSewaData = null;
         let currentSlide = 0;
         let slides = [];
         let slideInterval;
         let popupShown = false;
-        let checkInterval = null;
         let adminsList = [];
         let currentChatAdmin = null;
         
         localStorage.setItem("deviceId", currentDeviceId);
         
-        // ZAKI STORE API
-        const ZAKI_API_URL = 'https://qris.zakki.store/topup';
-        const ZAKI_CHECK_URL = 'https://qris.zakki.store/cektopup';
-        const ZAKI_TOKEN = '13db95d8e39ea2';
-        
         // ==================== LOAD ADMINS & RESELLERS ====================
         async function loadAdminsAndResellers() {
             const sidebarMenu = document.getElementById('sidebarMenu');
+            if (!sidebarMenu) return;
             while (sidebarMenu.children.length > 3) {
                 sidebarMenu.removeChild(sidebarMenu.lastChild);
             }
@@ -1177,7 +1150,7 @@
         function loadPopupSettings() {
             database.ref('settings/popup').on('value', (snapshot) => {
                 const popup = snapshot.val();
-                if (popup && popup.enabled && !popupShown) {
+                if (popup && popup.enabled && !popupShown && !maintenanceActive) {
                     document.getElementById('popupTitle').innerText = popup.title || 'Channel WhatsApp';
                     document.getElementById('popupDesc').innerHTML = popup.desc || 'Gabung ke Channel WhatsApp kami sekarang!<br>Dapatkan update terbaru dan info penting<br>Jangan sampai ketinggalan';
                     document.getElementById('popupBtn').innerHTML = popup.btnText || 'Gabung Channel';
@@ -1293,9 +1266,32 @@
         
         function updateUserDisplay() {
             if (!currentUserData) return;
-            const ids = ['userKoin', 'userLevel', 'userName', 'profileUsername', 'profileKoin', 'profileLevel', 'profileReferralCode', 'profileRole'];
-            const values = [currentUserData.koin || 0, currentUserData.level || 'ROOKIE', currentUserData.username || '-', currentUserData.username || '-', currentUserData.koin || 0, currentUserData.level || 'ROOKIE', currentUserData.referralCode || '-', (currentUserData.role || 'member').toUpperCase()];
-            ids.forEach((id, i) => { const el = document.getElementById(id); if(el) el.innerText = values[i]; });
+            const userKoin = document.getElementById("userKoin");
+            const userLevel = document.getElementById("userLevel");
+            const userName = document.getElementById("userName");
+            const profileUsername = document.getElementById("profileUsername");
+            const profileKoin = document.getElementById("profileKoin");
+            const profileLevel = document.getElementById("profileLevel");
+            const profileReferralCode = document.getElementById("profileReferralCode");
+            const profileRole = document.getElementById("profileRole");
+            
+            if (userKoin) userKoin.innerText = currentUserData.koin || 0;
+            if (userLevel) userLevel.innerText = currentUserData.level || "ROOKIE";
+            if (userName) userName.innerText = currentUserData.username || "-";
+            if (profileUsername) profileUsername.innerText = currentUserData.username || "-";
+            if (profileKoin) profileKoin.innerText = currentUserData.koin || 0;
+            if (profileLevel) profileLevel.innerText = currentUserData.level || "ROOKIE";
+            if (profileReferralCode) profileReferralCode.innerText = currentUserData.referralCode || "-";
+            
+            if (profileRole) {
+                let roleClass = 'member';
+                let roleText = (currentUserData.role || 'member').toUpperCase();
+                if (currentUserData.role === 'premium') roleClass = 'premium';
+                else if (currentUserData.role === 'admin') roleClass = 'admin';
+                else if (currentUserData.role === 'reseller') roleClass = 'reseller';
+                profileRole.className = `role-badge ${roleClass}`;
+                profileRole.innerText = roleText;
+            }
         }
         
         // ==================== PRODUCTS ====================
@@ -1305,139 +1301,49 @@
             let filtered = products;
             if (currentCategory !== "semua") filtered = products.filter(p => p.category === currentCategory);
             if (!filtered || filtered.length === 0) { grid.innerHTML = `<div style="text-align:center; padding:40px;">✨ Tidak ada produk ✨</div>`; return; }
-            grid.innerHTML = filtered.map(prod => `<div class="product-card">${prod.thumbnail ? `<img src="${escapeHtml(prod.thumbnail)}" class="product-thumb" onerror="this.src='https://via.placeholder.com/300x120?text=No+Image'">` : ''}<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;"><span class="product-name">${escapeHtml(prod.name)}</span><span class="product-badge ${prod.category}">${prod.category.toUpperCase()}</span></div><div class="product-price">Rp ${prod.price?.toLocaleString() || 0}</div><div class="product-stock"><i class="fas fa-box"></i> Stok: ${prod.stock || 0}</div><div class="pin-message"><i class="fas fa-thumbtack"></i> ${escapeHtml(prod.pinMessage || '')}</div><button class="btn-beli" onclick="handleBuyProduct('${prod.id}', '${escapeHtml(prod.name)}', ${prod.price}, '${prod.category}', '${escapeHtml(prod.linkDownload || '')}')" ${(prod.stock || 0) <= 0 ? 'disabled style="opacity:0.5;"' : ''}>${(prod.stock || 0) <= 0 ? 'STOK HABIS' : 'BELI SEKARANG'}</button></div>`).join('');
+            grid.innerHTML = filtered.map(prod => `
+                <div class="product-card">
+                    ${prod.thumbnail ? `<img src="${escapeHtml(prod.thumbnail)}" class="product-thumb" onerror="this.src='https://via.placeholder.com/300x120?text=No+Image'">` : ''}
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+                        <span class="product-name">${escapeHtml(prod.name)}</span>
+                        <span class="product-badge ${prod.category}">${prod.category.toUpperCase()}</span>
+                    </div>
+                    <div class="product-price">Rp ${prod.price?.toLocaleString() || 0}</div>
+                    <div class="product-stock"><i class="fas fa-box"></i> Stok: ${prod.stock || 0}</div>
+                    <div class="pin-message"><i class="fas fa-thumbtack"></i> ${escapeHtml(prod.pinMessage || '')}</div>
+                    <button class="btn-beli" onclick="handleBuyProduct('${prod.id}', '${escapeHtml(prod.name)}', ${prod.price}, '${prod.category}', '${escapeHtml(prod.linkDownload || '')}')" ${(prod.stock || 0) <= 0 ? 'disabled style="opacity:0.5;"' : ''}>
+                        ${(prod.stock || 0) <= 0 ? 'STOK HABIS' : 'BELI SEKARANG'}
+                    </button>
+                </div>
+            `).join('');
         }
         
         function handleBuyProduct(productId, productName, productPrice, category, linkDownload) {
-            pendingProduct = { id: productId, name: productName, price: productPrice, category: category, linkDownload: linkDownload };
-            if (category === 'sewa') openSewaForm();
-            else if (category === 'script') buyScriptProduct();
+            // Simpan data ke localStorage untuk diproses di halaman berikutnya
+            const orderData = {
+                productId: productId,
+                productName: productName,
+                productPrice: productPrice,
+                category: category,
+                linkDownload: linkDownload,
+                userId: currentUserId,
+                username: currentUsername,
+                timestamp: Date.now()
+            };
+            localStorage.setItem('pendingOrder', JSON.stringify(orderData));
+            
+            if (category === 'sewa') {
+                window.location.href = 'sewa-form.html';
+            } else if (category === 'script') {
+                window.location.href = 'payment.html?type=script';
+            }
         }
-        
-        function openSewaForm() { document.getElementById('sewaFormModal').classList.add('active'); }
-        function closeSewaForm() { document.getElementById('sewaFormModal').classList.remove('active'); pendingSewaData = null; }
-        
-        async function submitSewaOrder() {
-            const waNumber = document.getElementById('sewaWaNumber').value.trim();
-            const waLink = document.getElementById('sewaWaLink').value.trim();
-            if (!waNumber || !waLink) { showToast("Nomor WhatsApp dan Link Group wajib diisi!"); return; }
-            pendingSewaData = { waNumber, waLink };
-            closeSewaForm();
-            showLoading();
-            try {
-                const response = await fetch(ZAKI_API_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: ZAKI_TOKEN, nominal: pendingProduct.price }) });
-                const result = await response.json();
-                hideLoading();
-                if (result.code === 201 && result.status === "success") { pendingTransaction = result.data; showPaymentModal(result.data); }
-                else showToast("Gagal membuat pembayaran: " + (result.message || "Unknown error"));
-            } catch (error) { hideLoading(); showToast("Error koneksi ke payment gateway!"); }
-        }
-        
-        async function buyScriptProduct() {
-            if (!pendingProduct.linkDownload) { showToast("Link download tidak tersedia!"); return; }
-            showLoading();
-            try {
-                const response = await fetch(ZAKI_API_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: ZAKI_TOKEN, nominal: pendingProduct.price }) });
-                const result = await response.json();
-                hideLoading();
-                if (result.code === 201 && result.status === "success") { pendingTransaction = result.data; showPaymentModal(result.data); }
-                else showToast("Gagal membuat pembayaran!");
-            } catch (error) { hideLoading(); showToast("Error koneksi!"); }
-        }
-        
-        function showPaymentModal(transaction) {
-            const modal = document.getElementById("paymentModal");
-            const paymentInfo = document.getElementById("paymentInfo");
-            paymentInfo.innerHTML = `<div style="text-align:center;"><p><strong>${escapeHtml(pendingProduct?.name)}</strong></p><p>Total Bayar: Rp ${transaction.rincian?.total_bayar?.toLocaleString() || 0}</p><p>ID Transaksi: <strong id="transactionId" style="font-family:monospace;">${transaction.id_transaksi}</strong></p>${transaction.qris_image ? `<img src="${transaction.qris_image}" class="qris-image" alt="QRIS">` : ''}<p style="font-size:12px; margin-top:10px;">Scan QRIS lalu bayar, setelah itu klik Cek Status</p></div>`;
-            modal.classList.add("active");
-            if (checkInterval) clearInterval(checkInterval);
-            let checkCount = 0;
-            checkInterval = setInterval(async () => { checkCount++; if (checkCount > 12) { clearInterval(checkInterval); return; } await autoCheckPaymentStatus(); }, 5000);
-        }
-        
-        async function autoCheckPaymentStatus() {
-            if (!pendingTransaction || !pendingTransaction.id_transaksi) return;
-            try {
-                const response = await fetch(`${ZAKI_CHECK_URL}?idtopup=${pendingTransaction.id_transaksi}`);
-                const result = await response.json();
-                if (result.code === 200 && result.kategori_status === "SUCCESS") {
-                    clearInterval(checkInterval);
-                    await processSuccessfulPayment(result);
-                    return true;
-                }
-                return false;
-            } catch (error) { return false; }
-        }
-        
-        async function checkPaymentStatus() {
-            if (!pendingTransaction || !pendingTransaction.id_transaksi) { showToast("Tidak ada transaksi pending!"); return; }
-            showLoading();
-            try {
-                const response = await fetch(`${ZAKI_CHECK_URL}?idtopup=${pendingTransaction.id_transaksi}`);
-                const result = await response.json();
-                hideLoading();
-                if (result.code === 200 && result.kategori_status === "SUCCESS") {
-                    if (checkInterval) clearInterval(checkInterval);
-                    await processSuccessfulPayment(result);
-                } else if (result.kategori_status === "PENDING") {
-                    showToast("⏳ Pembayaran masih pending. Silakan selesaikan pembayaran.");
-                } else {
-                    showToast("❌ Pembayaran belum terdeteksi. Silakan scan QRIS dan bayar.");
-                }
-            } catch (error) { hideLoading(); showToast("Error mengecek status!"); }
-        }
-        
-        async function processSuccessfulPayment(result) {
-            showToast("✅ Pembayaran berhasil!");
-            const productRef = database.ref(`products/${pendingProduct.id}`);
-            const productSnap = await productRef.once('value');
-            const product = productSnap.val();
-            if (product && product.stock > 0) {
-                await productRef.update({ stock: product.stock - 1 });
-                const transactionId = pendingTransaction.id_transaksi;
-                const historyRef = database.ref(`transactions/${currentUserId}`);
-                await historyRef.push({ productName: pendingProduct.name, amount: pendingProduct.price, transactionId: transactionId, status: 'success', timestamp: Date.now() });
-                
-                if (pendingProduct.category === 'sewa' && pendingSewaData) {
-                    showNotificationPopup('📋 Data Terkirim!', 'Data sewa Anda telah terkirim ke admin. Menunggu konfirmasi.', 'info');
-                    const telegramMessage = `🔔 *PESANAN SEWA BARU* 🔔\n\n👤 *Username:* ${currentUsername}\n📦 *Produk:* ${pendingProduct.name}\n💰 *Harga:* Rp ${pendingProduct.price}\n📱 *No WA:* ${pendingSewaData.waNumber}\n🔗 *Link Group:* ${pendingSewaData.waLink}\n🆔 *ID Transaksi:* ${transactionId}\n⏰ *Waktu:* ${new Date().toLocaleString()}`;
-                    await sendToTelegram(telegramMessage);
-                    await database.ref('sewa_orders').push({ userId: currentUserId, username: currentUsername, productName: pendingProduct.name, productId: pendingProduct.id, waNumber: pendingSewaData.waNumber, waLink: pendingSewaData.waLink, amount: pendingProduct.price, transactionId: transactionId, status: 'pending', createdAt: new Date().toISOString() });
-                    showToast("Data sewa terkirim! Menunggu konfirmasi admin.");
-                } else if (pendingProduct.category === 'script' && pendingProduct.linkDownload) {
-                    window.open(pendingProduct.linkDownload, '_blank');
-                    showToast(`✅ Berhasil membeli ${pendingProduct.name}!`);
-                }
-                const koinDidapat = Math.floor(pendingProduct.price / 100);
-                await database.ref(`users/${currentUserId}`).update({ koin: (currentUserData.koin || 0) + koinDidapat });
-                currentUserData.koin = (currentUserData.koin || 0) + koinDidapat;
-                updateUserDisplay();
-                closePaymentModal();
-            } else { closePaymentModal(); showToast("Stok produk habis!"); }
-        }
-        
-        function cancelOrder() { if (confirm("Batalkan pesanan?")) { if (checkInterval) clearInterval(checkInterval); pendingTransaction = null; pendingProduct = null; pendingSewaData = null; closePaymentModal(); showToast("Pesanan dibatalkan."); } }
-        function closePaymentModal() { document.getElementById("paymentModal").classList.remove("active"); if (checkInterval) clearInterval(checkInterval); pendingTransaction = null; }
         
         function loadProducts() {
             database.ref('products').on('value', (snapshot) => {
                 const data = snapshot.val();
                 if (data) renderProducts(Object.keys(data).map(key => ({ id: key, ...data[key] })));
                 else renderProducts([]);
-            });
-        }
-        
-        // ==================== NAVIGATION ====================
-        function initNavigation() {
-            document.querySelectorAll('.quick-item').forEach(item => {
-                item.addEventListener('click', () => {
-                    const page = item.getAttribute('data-page');
-                    document.querySelectorAll('.quick-item').forEach(i => i.classList.remove('active'));
-                    item.classList.add('active');
-                    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-                    document.getElementById(`${page}Page`).classList.add('active');
-                    if (page === 'chatroom') loadChatRoom();
-                });
             });
         }
         
@@ -1449,6 +1355,19 @@
                     btn.classList.add("active");
                     currentCategory = btn.getAttribute("data-kat");
                     loadProducts();
+                });
+            });
+        }
+        
+        function initNavigation() {
+            document.querySelectorAll('.quick-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    const page = item.getAttribute('data-page');
+                    document.querySelectorAll('.quick-item').forEach(i => i.classList.remove('active'));
+                    item.classList.add('active');
+                    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+                    document.getElementById(`${page}Page`).classList.add('active');
+                    if (page === 'chatroom') loadChatRoom();
                 });
             });
         }
@@ -1483,6 +1402,7 @@
         
         async function loadMainContent() {
             const mainContainer = document.getElementById('mainContent');
+            if (!mainContainer) return;
             mainContainer.innerHTML = `
                 <div class="store-header">
                     <div class="logo">
@@ -1549,7 +1469,7 @@
                     <div class="profile-card">
                         <div class="profile-avatar"><i class="fas fa-user"></i></div>
                         <h3 id="profileUsername">-</h3>
-                        <span class="role-badge" id="profileRole">MEMBER</span>
+                        <span class="role-badge member" id="profileRole">MEMBER</span>
                         <p style="margin: 12px 0;"><i class="fas fa-coins"></i> Koin: <span id="profileKoin">0</span></p>
                         <p><i class="fas fa-trophy"></i> Level: <span id="profileLevel">ROOKIE</span></p>
                         <p><i class="fas fa-code-branch"></i> Kode Referral: <span id="profileReferralCode">-</span></p>
@@ -1570,6 +1490,7 @@
             loadSlides();
             loadHistory();
             updateNotificationBadge();
+            if (currentUserData) updateUserDisplay();
         }
         
         // ==================== CHECK SESSION ====================
