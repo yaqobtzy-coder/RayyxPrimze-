@@ -6,10 +6,8 @@
     <title>RayyxPrimze Store</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
-    
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -19,7 +17,6 @@
             overflow-x: hidden;
             min-height: 100vh;
         }
-        
         #bgVideo {
             position: fixed;
             top: 0;
@@ -31,7 +28,6 @@
             pointer-events: none;
             transition: opacity 0.3s;
         }
-        
         .overlay {
             position: fixed;
             top: 0;
@@ -42,13 +38,39 @@
             z-index: -1;
         }
         
+        /* MAINTENANCE MODE */
+        .maintenance-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            text-align: center;
+        }
+        .maintenance-card {
+            background: rgba(15, 15, 35, 0.85);
+            backdrop-filter: blur(15px);
+            border-radius: 48px;
+            padding: 40px 32px;
+            border: 1px solid rgba(255, 215, 0, 0.25);
+            max-width: 450px;
+            width: 100%;
+        }
+        .maintenance-card i {
+            font-size: 4rem;
+            color: #ffd700;
+            margin-bottom: 20px;
+        }
+        .maintenance-card h1 {
+            font-size: 1.8rem;
+            margin-bottom: 16px;
+        }
+        
         .container {
             max-width: 500px;
             margin: 0 auto;
             padding: 16px 16px 90px;
         }
-        
-        /* Auth */
         .auth-container {
             display: flex;
             justify-content: center;
@@ -56,7 +78,6 @@
             min-height: 100vh;
             padding: 20px;
         }
-        
         .card {
             background: rgba(15, 15, 35, 0.85);
             backdrop-filter: blur(15px);
@@ -66,12 +87,10 @@
             max-width: 450px;
             width: 100%;
         }
-        
         .logo {
             text-align: center;
             margin-bottom: 32px;
         }
-        
         .logo h1 {
             font-size: 2rem;
             background: linear-gradient(135deg, #FFD966, #FF8C00);
@@ -79,13 +98,11 @@
             background-clip: text;
             color: transparent;
         }
-        
         .logo p {
             font-size: 0.7rem;
             opacity: 0.7;
             letter-spacing: 1px;
         }
-        
         .tabs {
             display: flex;
             gap: 12px;
@@ -94,7 +111,6 @@
             border-radius: 60px;
             padding: 6px;
         }
-        
         .tab-btn {
             flex: 1;
             text-align: center;
@@ -106,16 +122,13 @@
             background: transparent;
             color: #aaa;
         }
-        
         .tab-btn.active {
             background: linear-gradient(95deg, #FFD700, #FF8C00);
             color: #0a0a1a;
         }
-        
         .form-group {
             margin-bottom: 20px;
         }
-        
         .form-group input {
             width: 100%;
             padding: 16px 20px;
@@ -125,7 +138,6 @@
             color: white;
             font-size: 1rem;
         }
-        
         .btn-submit {
             width: 100%;
             padding: 16px;
@@ -136,8 +148,6 @@
             color: #0a0a1a;
             cursor: pointer;
         }
-        
-        /* Main App */
         .store-header {
             background: rgba(0,0,0,0.5);
             backdrop-filter: blur(12px);
@@ -146,18 +156,12 @@
             margin-bottom: 16px;
             border: 1px solid rgba(255,215,0,0.2);
         }
-        
-        .store-header .logo h1 {
-            font-size: 1.3rem;
-        }
-        
         .header-stats {
             display: flex;
             justify-content: space-between;
             margin-top: 12px;
             gap: 10px;
         }
-        
         .stat-card {
             background: rgba(255,255,255,0.08);
             border-radius: 20px;
@@ -167,34 +171,27 @@
             font-size: 0.8rem;
             cursor: pointer;
         }
-        
         .stat-card i { color: #ffd700; margin-right: 5px; }
-        
-        /* Thumbnail Slider */
         .slider-container {
             margin-bottom: 20px;
             border-radius: 24px;
             overflow: hidden;
             position: relative;
         }
-        
         .slider {
             display: flex;
             transition: transform 0.5s ease;
         }
-        
         .slide {
             min-width: 100%;
             position: relative;
         }
-        
         .slide img {
             width: 100%;
             height: 180px;
             object-fit: cover;
             border-radius: 24px;
         }
-        
         .slider-btn {
             position: absolute;
             top: 50%;
@@ -207,10 +204,8 @@
             border-radius: 50%;
             z-index: 10;
         }
-        
         .slider-prev { left: 10px; }
         .slider-next { right: 10px; }
-        
         .slider-dots {
             position: absolute;
             bottom: 10px;
@@ -220,7 +215,6 @@
             justify-content: center;
             gap: 8px;
         }
-        
         .dot {
             width: 8px;
             height: 8px;
@@ -228,52 +222,47 @@
             background: rgba(255,255,255,0.5);
             cursor: pointer;
         }
-        
         .dot.active { background: #ffd700; }
         
-        /* POP UP IKLAN */
+        /* POPUP IKLAN */
         .popup-overlay {
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(0,0,0,0.8);
+            background: rgba(0,0,0,0.85);
             z-index: 2000;
             display: none;
             justify-content: center;
             align-items: center;
             padding: 20px;
         }
-        
-        .popup-overlay.active {
-            display: flex;
-        }
-        
+        .popup-overlay.active { display: flex; }
         .popup-card {
-            background: linear-gradient(135deg, #1a1a3a, #0f0f2a);
-            border-radius: 32px;
-            padding: 24px;
+            background: linear-gradient(145deg, #1e1e3a, #13132a);
+            border-radius: 40px;
+            padding: 32px 28px;
             max-width: 350px;
             width: 100%;
             position: relative;
             text-align: center;
-            border: 1px solid rgba(255,215,0,0.3);
-            animation: popupFadeIn 0.3s ease;
+            border: 1px solid rgba(255, 215, 0, 0.4);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            animation: popupBounce 0.4s ease;
         }
-        
-        @keyframes popupFadeIn {
-            from { transform: scale(0.8); opacity: 0; }
-            to { transform: scale(1); opacity: 1; }
+        @keyframes popupBounce {
+            0% { transform: scale(0.8); opacity: 0; }
+            80% { transform: scale(1.02); }
+            100% { transform: scale(1); opacity: 1; }
         }
-        
         .popup-close {
             position: absolute;
             top: 15px;
             right: 15px;
-            background: rgba(255,255,255,0.2);
-            width: 30px;
-            height: 30px;
+            background: rgba(255,255,255,0.15);
+            width: 32px;
+            height: 32px;
             border-radius: 50%;
             display: flex;
             align-items: center;
@@ -281,47 +270,45 @@
             cursor: pointer;
             font-size: 1rem;
         }
-        
+        .popup-close:hover { background: rgba(255,255,255,0.3); }
         .popup-icon {
-            width: 70px;
-            height: 70px;
+            width: 80px;
+            height: 80px;
             background: #25D366;
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
-            margin: 0 auto 16px;
+            margin: 0 auto 20px;
         }
-        
-        .popup-icon i {
-            font-size: 2.5rem;
-            color: white;
-        }
-        
+        .popup-icon i { font-size: 3rem; color: white; }
         .popup-title {
-            font-size: 1.3rem;
+            font-size: 1.5rem;
             font-weight: 800;
-            margin-bottom: 8px;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #FFD966, #FFA500);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
         }
-        
         .popup-desc {
-            font-size: 0.8rem;
+            font-size: 0.85rem;
             opacity: 0.8;
-            margin-bottom: 20px;
+            margin-bottom: 25px;
+            line-height: 1.5;
         }
-        
         .popup-btn {
             background: #25D366;
             border: none;
-            padding: 12px 24px;
-            border-radius: 40px;
+            padding: 14px 24px;
+            border-radius: 50px;
             font-weight: bold;
             color: white;
             cursor: pointer;
             width: 100%;
+            font-size: 1rem;
         }
         
-        /* NOTIFIKASI POPUP */
         .notification-popup {
             position: fixed;
             bottom: 100px;
@@ -333,37 +320,28 @@
             z-index: 2100;
             border-left: 4px solid #ffd700;
             animation: slideUp 0.3s ease;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
         }
-        
         @keyframes slideUp {
             from { transform: translateY(100px); opacity: 0; }
             to { transform: translateY(0); opacity: 1; }
         }
         
-        .notification-popup.success { border-left-color: #28a745; }
-        .notification-popup.error { border-left-color: #dc3545; }
-        .notification-popup.info { border-left-color: #ffd700; }
-        
-        /* Sidebar */
+        /* SIDEBAR */
         .sidebar {
             position: fixed;
             left: -280px;
             top: 0;
             width: 280px;
             height: 100%;
-            background: rgba(0,0,0,0.95);
+            background: rgba(10,10,26,0.98);
             backdrop-filter: blur(15px);
             z-index: 1000;
             transition: 0.3s;
             padding: 20px;
             overflow-y: auto;
+            border-right: 1px solid rgba(255,215,0,0.2);
         }
-        
-        .sidebar.open {
-            left: 0;
-        }
-        
+        .sidebar.open { left: 0; }
         .sidebar-overlay {
             position: fixed;
             top: 0;
@@ -374,11 +352,7 @@
             z-index: 999;
             display: none;
         }
-        
-        .sidebar-overlay.open {
-            display: block;
-        }
-        
+        .sidebar-overlay.open { display: block; }
         .sidebar-header {
             display: flex;
             justify-content: space-between;
@@ -387,35 +361,28 @@
             padding-bottom: 15px;
             border-bottom: 1px solid rgba(255,215,0,0.3);
         }
-        
+        .sidebar-header h3 {
+            background: linear-gradient(135deg, #FFD966, #FFA500);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
         .sidebar-menu {
             list-style: none;
         }
-        
-        .sidebar-menu li {
-            margin-bottom: 20px;
-        }
-        
+        .sidebar-menu li { margin-bottom: 15px; }
         .sidebar-menu li a {
             color: white;
             text-decoration: none;
             display: flex;
             align-items: center;
             gap: 12px;
-            padding: 10px;
+            padding: 12px;
             border-radius: 16px;
             transition: 0.2s;
         }
-        
-        .sidebar-menu li a:hover {
-            background: rgba(255,215,0,0.2);
-        }
-        
-        .sidebar-menu li a i {
-            width: 25px;
-            color: #ffd700;
-        }
-        
+        .sidebar-menu li a:hover { background: rgba(255,215,0,0.15); }
+        .sidebar-menu li a i { width: 25px; color: #ffd700; font-size: 1.1rem; }
         .menu-toggle {
             position: fixed;
             top: 20px;
@@ -426,9 +393,10 @@
             cursor: pointer;
             z-index: 98;
             font-size: 1.2rem;
+            backdrop-filter: blur(5px);
         }
         
-        /* Kategori */
+        /* KATEGORI & PRODUK */
         .kategori-tabs {
             display: flex;
             gap: 10px;
@@ -436,7 +404,6 @@
             margin-bottom: 20px;
             padding-bottom: 8px;
         }
-        
         .kategori-btn {
             background: rgba(0,0,0,0.5);
             backdrop-filter: blur(8px);
@@ -447,43 +414,53 @@
             font-size: 0.85rem;
             font-weight: 600;
         }
-        
         .kategori-btn.active {
             background: #ffd700;
             color: #1a1a2e;
         }
-        
         .products-grid {
             display: flex;
             flex-direction: column;
             gap: 12px;
         }
-        
         .product-card {
-            background: rgba(0,0,0,0.6);
+            background: rgba(0,0,0,0.55);
             backdrop-filter: blur(12px);
             border-radius: 24px;
             padding: 16px;
             border: 1px solid rgba(255,215,0,0.2);
         }
-        
         .product-thumb {
             width: 100%;
-            height: 120px;
+            height: 130px;
             object-fit: cover;
             border-radius: 16px;
             margin-bottom: 12px;
         }
-        
-        .product-name { font-size: 1.1rem; font-weight: 700; }
-        .product-badge { padding: 4px 12px; border-radius: 20px; font-size: 0.7rem; }
+        .product-name { font-size: 1.15rem; font-weight: 700; }
+        .product-badge { 
+            padding: 4px 12px; 
+            border-radius: 20px; 
+            font-size: 0.7rem; 
+            font-weight: 600;
+        }
         .product-badge.sewa { background: #2196F3; }
         .product-badge.script { background: #9C27B0; }
-        
-        .product-price { font-size: 1.3rem; font-weight: 800; color: #ffd700; margin: 8px 0; }
+        .product-price { 
+            font-size: 1.4rem; 
+            font-weight: 800; 
+            color: #ffd700; 
+            margin: 10px 0 5px;
+        }
         .product-stock { font-size: 0.7rem; opacity: 0.7; margin-bottom: 8px; }
-        .pin-message { background: rgba(255,255,255,0.05); padding: 8px; border-radius: 16px; font-size: 0.7rem; margin: 10px 0; }
-        
+        .pin-message { 
+            background: rgba(255,255,255,0.05); 
+            padding: 8px 12px; 
+            border-radius: 16px; 
+            font-size: 0.7rem; 
+            margin: 10px 0;
+            border-left: 2px solid #ffd700;
+        }
         .btn-beli {
             background: linear-gradient(95deg, #ff9800, #ff5722);
             border: none;
@@ -495,7 +472,7 @@
             cursor: pointer;
         }
         
-        /* Modal */
+        /* MODAL */
         .modal {
             position: fixed;
             top: 0;
@@ -509,11 +486,7 @@
             align-items: center;
             padding: 20px;
         }
-        
-        .modal.active {
-            display: flex;
-        }
-        
+        .modal.active { display: flex; }
         .modal-content {
             background: #1a1a2e;
             border-radius: 32px;
@@ -523,21 +496,20 @@
             max-height: 90vh;
             overflow-y: auto;
         }
-        
         .qris-image {
             width: 100%;
-            max-width: 300px;
-            margin: 20px auto;
+            max-width: 280px;
+            margin: 15px auto;
             display: block;
             border-radius: 20px;
+            background: white;
+            padding: 10px;
         }
-        
         .btn-group {
             display: flex;
             gap: 10px;
             margin-top: 15px;
         }
-        
         .btn-cancel {
             background: #dc3545;
             border: none;
@@ -549,9 +521,9 @@
             flex: 1;
         }
         
-        /* LIVE CHAT ROOM */
-        .chat-room-container {
-            background: rgba(0,0,0,0.6);
+        /* CHAT ROOM */
+        .chat-room-container, .chat-admin-container {
+            background: rgba(0,0,0,0.55);
             backdrop-filter: blur(12px);
             border-radius: 24px;
             height: 70vh;
@@ -559,16 +531,14 @@
             flex-direction: column;
             overflow: hidden;
         }
-        
         .chat-room-header {
-            padding: 12px 16px;
+            padding: 14px 16px;
             background: rgba(0,0,0,0.5);
             border-bottom: 1px solid rgba(255,215,0,0.2);
             text-align: center;
             font-weight: bold;
         }
-        
-        .chat-room-messages {
+        .chat-room-messages, .chat-admin-messages {
             flex: 1;
             overflow-y: auto;
             padding: 16px;
@@ -576,86 +546,23 @@
             flex-direction: column;
             gap: 12px;
         }
-        
         .chat-room-message {
             max-width: 85%;
             padding: 10px 14px;
             border-radius: 20px;
             font-size: 0.85rem;
         }
-        
         .chat-room-message.own {
             background: linear-gradient(95deg, #ff9800, #ff5722);
             align-self: flex-end;
             border-bottom-right-radius: 4px;
         }
-        
         .chat-room-message.other {
             background: rgba(255,255,255,0.1);
             align-self: flex-start;
             border-bottom-left-radius: 4px;
         }
-        
-        .chat-room-username {
-            font-size: 0.7rem;
-            opacity: 0.7;
-            margin-bottom: 4px;
-        }
-        
-        .chat-room-time {
-            font-size: 0.6rem;
-            opacity: 0.5;
-            text-align: right;
-            margin-top: 4px;
-        }
-        
-        .chat-room-input-area {
-            display: flex;
-            gap: 10px;
-            padding: 16px;
-            background: rgba(0,0,0,0.5);
-            border-top: 1px solid rgba(255,215,0,0.2);
-        }
-        
-        .chat-room-input-area input {
-            flex: 1;
-            padding: 12px 16px;
-            background: rgba(255,255,255,0.1);
-            border: none;
-            border-radius: 30px;
-            color: white;
-        }
-        
-        .chat-room-input-area button {
-            background: #ffd700;
-            border: none;
-            padding: 12px 20px;
-            border-radius: 30px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-        
-        /* Chat Owner Web */
-        .chat-owner-container {
-            background: rgba(0,0,0,0.6);
-            backdrop-filter: blur(12px);
-            border-radius: 24px;
-            height: 70vh;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-        }
-        
-        .chat-owner-messages {
-            flex: 1;
-            overflow-y: auto;
-            padding: 16px;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-        
-        .chat-owner-msg-user {
+        .chat-admin-msg-user {
             background: rgba(255,255,255,0.1);
             padding: 10px 14px;
             border-radius: 20px;
@@ -663,8 +570,7 @@
             max-width: 85%;
             border-bottom-right-radius: 4px;
         }
-        
-        .chat-owner-msg-admin {
+        .chat-admin-msg-admin {
             background: rgba(255,215,0,0.2);
             padding: 10px 14px;
             border-radius: 20px;
@@ -672,22 +578,25 @@
             max-width: 85%;
             border-bottom-left-radius: 4px;
         }
-        
-        .chat-owner-name {
+        .chat-room-username, .chat-admin-name {
             font-size: 0.7rem;
             opacity: 0.7;
             margin-bottom: 4px;
         }
-        
-        .chat-owner-input-area {
+        .chat-room-time {
+            font-size: 0.6rem;
+            opacity: 0.5;
+            text-align: right;
+            margin-top: 4px;
+        }
+        .chat-room-input-area, .chat-admin-input-area {
             display: flex;
             gap: 10px;
             padding: 16px;
             background: rgba(0,0,0,0.5);
             border-top: 1px solid rgba(255,215,0,0.2);
         }
-        
-        .chat-owner-input-area input {
+        .chat-room-input-area input, .chat-admin-input-area input {
             flex: 1;
             padding: 12px 16px;
             background: rgba(255,255,255,0.1);
@@ -695,16 +604,17 @@
             border-radius: 30px;
             color: white;
         }
-        
-        .chat-owner-input-area button {
+        .chat-room-input-area button, .chat-admin-input-area button {
             background: #ffd700;
             border: none;
             padding: 12px 20px;
             border-radius: 30px;
             font-weight: bold;
             cursor: pointer;
+            color: #1a1a2e;
         }
         
+        /* QUICK MENU */
         .quick-menu {
             display: flex;
             justify-content: space-around;
@@ -720,7 +630,6 @@
             margin: 0 auto;
             z-index: 100;
         }
-        
         .quick-item {
             text-align: center;
             cursor: pointer;
@@ -728,27 +637,23 @@
             border-radius: 30px;
             transition: 0.2s;
         }
-        
         .quick-item.active {
             background: #ffd700;
             color: #1a1a2e;
         }
-        
         .quick-item i { font-size: 1.3rem; display: block; margin-bottom: 4px; }
         .quick-item span { font-size: 0.7rem; }
-        
         .page { display: none; }
         .page.active { display: block; }
         
-        /* Profile */
+        /* PROFILE */
         .profile-card {
-            background: rgba(0,0,0,0.6);
+            background: rgba(0,0,0,0.55);
             backdrop-filter: blur(12px);
             border-radius: 24px;
             padding: 24px;
             text-align: center;
         }
-        
         .profile-avatar {
             width: 80px;
             height: 80px;
@@ -759,9 +664,7 @@
             justify-content: center;
             margin: 0 auto 16px;
         }
-        
         .profile-avatar i { font-size: 2.5rem; color: #1a1a2e; }
-        
         .role-badge {
             display: inline-block;
             padding: 4px 12px;
@@ -769,11 +672,9 @@
             font-size: 0.7rem;
             margin-top: 8px;
         }
-        
-        .role-badge.admin { background: #dc3545; }
         .role-badge.member { background: #28a745; }
         .role-badge.premium { background: #ffd700; color: #1a1a2e; }
-        
+        .role-badge.admin { background: #dc3545; }
         .btn-logout {
             background: rgba(255,68,68,0.8);
             border: none;
@@ -785,6 +686,7 @@
             cursor: pointer;
         }
         
+        /* TOAST & LOADING */
         .toast {
             position: fixed;
             bottom: 90px;
@@ -797,7 +699,6 @@
             z-index: 2000;
             border-left: 4px solid #ffd700;
         }
-        
         .loading-overlay {
             position: fixed;
             top: 0;
@@ -812,7 +713,6 @@
             flex-direction: column;
             display: none;
         }
-        
         .loading-overlay.show { display: flex; }
         .spinner {
             width: 50px;
@@ -822,15 +722,9 @@
             border-radius: 50%;
             animation: spin 1s linear infinite;
         }
-        
         @keyframes spin {
             0% { transform: rotate(0deg); }
             100% { transform: rotate(360deg); }
-        }
-        
-        .notification-bell {
-            position: relative;
-            cursor: pointer;
         }
         
         .admin-link {
@@ -844,9 +738,7 @@
             z-index: 99;
             cursor: pointer;
         }
-        
         .admin-link i { color: #ffd700; }
-        
         .error-msg {
             background: rgba(255,68,68,0.2);
             border-left: 3px solid #ff4444;
@@ -856,25 +748,38 @@
             margin-bottom: 20px;
             display: none;
         }
-        
         .error-msg.show { display: block; }
-        
         .history-id {
             font-family: monospace;
             font-size: 0.7rem;
             color: #ffd700;
         }
-        
-        .status-badge {
-            display: inline-block;
-            padding: 2px 8px;
-            border-radius: 12px;
-            font-size: 0.6rem;
-            margin-left: 8px;
+        .history-item {
+            background: rgba(0,0,0,0.4);
+            border-radius: 16px;
+            padding: 12px;
+            margin-bottom: 10px;
         }
-        .status-pending { background: #ffc107; color: #1a1a2e; }
-        .status-success { background: #28a745; }
-        .status-rejected { background: #dc3545; }
+        
+        /* NOTIFICATION BELL */
+        .notification-bell {
+            position: relative;
+            cursor: pointer;
+        }
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #ff4444;
+            color: white;
+            border-radius: 50%;
+            width: 16px;
+            height: 16px;
+            font-size: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
     </style>
 </head>
 <body>
@@ -883,198 +788,122 @@
     </video>
     <div class="overlay"></div>
     
-    <!-- POP UP IKLAN -->
-    <div id="popupOverlay" class="popup-overlay">
-        <div class="popup-card">
-            <div class="popup-close" onclick="closePopup()">✕</div>
-            <div class="popup-icon"><i class="fab fa-whatsapp"></i></div>
-            <div class="popup-title" id="popupTitle">Channel WhatsApp</div>
-            <div class="popup-desc" id="popupDesc">Gabung ke Channel WhatsApp kami sekarang!</div>
-            <button class="popup-btn" id="popupBtn" onclick="openChannelFromPopup()">Gabung Channel</button>
-        </div>
-    </div>
-    
-    <!-- SIDEBAR -->
-    <div class="sidebar-overlay" id="sidebarOverlay"></div>
-    <div class="sidebar" id="sidebar">
-        <div class="sidebar-header">
-            <h3><i class="fas fa-crown"></i> RayyxPrimze</h3>
-            <i class="fas fa-times" onclick="closeSidebar()" style="font-size:1.5rem; cursor:pointer;"></i>
-        </div>
-        <ul class="sidebar-menu">
-            <li><a href="#" onclick="openWhatsApp()"><i class="fab fa-whatsapp"></i> WhatsApp Official</a></li>
-            <li><a href="#" onclick="openTikTok()"><i class="fab fa-tiktok"></i> TikTok</a></li>
-            <li><a href="#" onclick="openChatOwnerWeb()"><i class="fas fa-headset"></i> Chat Owner</a></li>
-            <li><a href="#" onclick="showHistory()"><i class="fas fa-history"></i> Riwayat Transaksi</a></li>
-        </ul>
-    </div>
-    
-    <div class="menu-toggle" onclick="toggleSidebar()">
-        <i class="fas fa-bars"></i>
-    </div>
-    
-    <!-- AUTH SECTION -->
-    <div id="authSection" class="auth-container">
-        <div class="card">
-            <div class="logo">
-                <h1><i class="fas fa-crown"></i> RayyxPrimze</h1>
-                <p>SCRIPT & SEWA BOT</p>
-            </div>
-            <div class="subtitle" style="text-align:center; font-size:0.85rem; opacity:0.8; margin-bottom:28px;">
-                Elite access, elite experience.
-            </div>
-            
-            <div class="tabs">
-                <div class="tab-btn active" data-tab="login">✉️ MASUK</div>
-                <div class="tab-btn" data-tab="register">🔒 DAFTAR</div>
-            </div>
-            
-            <div id="errorMsg" class="error-msg"></div>
-            
-            <div id="loginForm">
-                <div class="form-group"><input type="text" id="loginUsername" placeholder="Username"></div>
-                <div class="form-group"><input type="password" id="loginPassword" placeholder="Password"></div>
-                <button class="btn-submit" onclick="handleLogin()">MASUK</button>
-            </div>
-            
-            <div id="registerForm" style="display: none;">
-                <div class="form-group"><input type="text" id="regUsername" placeholder="Username baru (min 3 huruf)"></div>
-                <div class="form-group"><input type="password" id="regPassword" placeholder="Password"></div>
-                <div class="form-group"><input type="text" id="regReferral" placeholder="Kode referral (opsional)"></div>
-                <button class="btn-submit" onclick="handleRegister()">BUAT AKUN</button>
-            </div>
-            
-            <div class="info-text" style="text-align:center; font-size:0.7rem; margin-top:20px; opacity:0.6;">
-                <i class="fas fa-shield-alt"></i> SYSTEM ACCESS
+    <div id="maintenanceMode" style="display: none;">
+        <div class="maintenance-container">
+            <div class="maintenance-card">
+                <i class="fas fa-tools"></i>
+                <h1>Sedang Maintenance</h1>
+                <p id="maintenanceMessage">Web store sedang dalam perbaikan. Mohon kembali lagi nanti.</p>
+                <p id="maintenanceTimer"></p>
+                <small>Terima kasih atas pengertiannya 🙏</small>
             </div>
         </div>
     </div>
     
-    <!-- MAIN APP SECTION -->
-    <div id="mainApp" style="display: none;">
-        <div class="container">
-            <div class="store-header">
+    <div id="normalApp">
+        <!-- POPUP IKLAN -->
+        <div id="popupOverlay" class="popup-overlay">
+            <div class="popup-card">
+                <div class="popup-close" onclick="closePopup()">✕</div>
+                <div class="popup-icon"><i class="fab fa-whatsapp"></i></div>
+                <div class="popup-title" id="popupTitle">Channel WhatsApp</div>
+                <div class="popup-desc" id="popupDesc">Gabung ke Channel WhatsApp kami sekarang!<br>Dapatkan update terbaru dan info penting<br>Jangan sampai ketinggalan</div>
+                <button class="popup-btn" id="popupBtn" onclick="openChannelFromPopup()">Gabung Channel</button>
+            </div>
+        </div>
+        
+        <!-- SIDEBAR -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h3><i class="fas fa-crown"></i> RayyxPrimze</h3>
+                <i class="fas fa-times" onclick="closeSidebar()" style="font-size:1.3rem; cursor:pointer;"></i>
+            </div>
+            <ul class="sidebar-menu" id="sidebarMenu">
+                <li><a href="#" onclick="openWhatsApp()"><i class="fab fa-whatsapp"></i> WhatsApp Official</a></li>
+                <li><a href="#" onclick="openTikTok()"><i class="fab fa-tiktok"></i> TikTok</a></li>
+                <li><a href="#" onclick="showHistory()"><i class="fas fa-history"></i> Riwayat Transaksi</a></li>
+            </ul>
+        </div>
+        
+        <div class="menu-toggle" onclick="toggleSidebar()">
+            <i class="fas fa-bars"></i>
+        </div>
+        
+        <!-- AUTH SECTION -->
+        <div id="authSection" class="auth-container">
+            <div class="card">
                 <div class="logo">
                     <h1><i class="fas fa-crown"></i> RayyxPrimze</h1>
                     <p>SCRIPT & SEWA BOT</p>
                 </div>
-                <div class="header-stats">
-                    <div class="stat-card"><i class="fas fa-coins"></i> <span id="userKoin">0</span></div>
-                    <div class="stat-card"><i class="fas fa-trophy"></i> <span id="userLevel">ROOKIE</span></div>
-                    <div class="stat-card"><i class="fas fa-user"></i> <span id="userName">-</span></div>
-                    <div class="stat-card notification-bell" onclick="toggleNotifications()"><i class="fas fa-bell"></i></div>
+                <div class="subtitle" style="text-align:center; font-size:0.85rem; opacity:0.8; margin-bottom:28px;">
+                    Elite access, elite experience.
                 </div>
-            </div>
-            
-            <!-- THUMBNAIL SLIDER -->
-            <div class="slider-container" id="sliderContainer">
-                <button class="slider-btn slider-prev" onclick="prevSlide()">❮</button>
-                <div class="slider" id="slider"><div class="slide"><img src="https://via.placeholder.com/500x180?text=RayyxPrimze+Store" alt="Slide"></div></div>
-                <button class="slider-btn slider-next" onclick="nextSlide()">❯</button>
-                <div class="slider-dots" id="sliderDots"></div>
-            </div>
-            
-            <!-- STORE PAGE -->
-            <div id="storePage" class="page active">
-                <div class="kategori-tabs" id="kategoriTabs">
-                    <div class="kategori-btn active" data-kat="semua">SEMUA</div>
-                    <div class="kategori-btn" data-kat="sewa">SEWA</div>
-                    <div class="kategori-btn" data-kat="script">SCRIPT</div>
+                <div class="tabs">
+                    <div class="tab-btn active" data-tab="login">✉️ MASUK</div>
+                    <div class="tab-btn" data-tab="register">🔒 DAFTAR</div>
                 </div>
-                <div class="products-grid" id="productsGrid"></div>
-            </div>
-            
-            <!-- LIVE CHAT ROOM PAGE -->
-            <div id="chatroomPage" class="page">
-                <div class="chat-room-container">
-                    <div class="chat-room-header"><i class="fas fa-comments"></i> Live Chat Room</div>
-                    <div class="chat-room-messages" id="chatRoomMessages"></div>
-                    <div class="chat-room-input-area">
-                        <input type="text" id="chatRoomInput" placeholder="Ketik pesan...">
-                        <button onclick="sendChatRoomMessage()"><i class="fas fa-paper-plane"></i></button>
-                    </div>
+                <div id="errorMsg" class="error-msg"></div>
+                <div id="loginForm">
+                    <div class="form-group"><input type="text" id="loginUsername" placeholder="Username"></div>
+                    <div class="form-group"><input type="password" id="loginPassword" placeholder="Password"></div>
+                    <button class="btn-submit" onclick="handleLogin()">MASUK</button>
                 </div>
-            </div>
-            
-            <!-- CHAT OWNER WEB PAGE -->
-            <div id="chatownerPage" class="page">
-                <div class="chat-owner-container">
-                    <div class="chat-room-header"><i class="fas fa-headset"></i> Chat dengan Owner</div>
-                    <div class="chat-owner-messages" id="chatOwnerMessagesWeb"></div>
-                    <div class="chat-owner-input-area">
-                        <input type="text" id="chatOwnerInputWeb" placeholder="Ketik pesan ke owner...">
-                        <button onclick="sendChatOwnerMessage()"><i class="fas fa-paper-plane"></i></button>
-                    </div>
+                <div id="registerForm" style="display: none;">
+                    <div class="form-group"><input type="text" id="regUsername" placeholder="Username baru (min 3 huruf)"></div>
+                    <div class="form-group"><input type="password" id="regPassword" placeholder="Password"></div>
+                    <div class="form-group"><input type="text" id="regReferral" placeholder="Kode referral (opsional)"></div>
+                    <button class="btn-submit" onclick="handleRegister()">BUAT AKUN</button>
                 </div>
-            </div>
-            
-            <!-- HISTORY PAGE -->
-            <div id="historyPage" class="page">
-                <div class="profile-card">
-                    <h3><i class="fas fa-history"></i> Riwayat Transaksi</h3>
-                    <div id="historyList" style="margin-top: 16px;"></div>
+                <div class="info-text" style="text-align:center; font-size:0.7rem; margin-top:20px; opacity:0.6;">
+                    <i class="fas fa-shield-alt"></i> SYSTEM ACCESS
                 </div>
-            </div>
-            
-            <!-- PROFILE PAGE -->
-            <div id="profilePage" class="page">
-                <div class="profile-card">
-                    <div class="profile-avatar"><i class="fas fa-user"></i></div>
-                    <h3 id="profileUsername">-</h3>
-                    <span class="role-badge" id="profileRole">MEMBER</span>
-                    <p style="margin: 12px 0;"><i class="fas fa-coins"></i> Koin: <span id="profileKoin">0</span></p>
-                    <p><i class="fas fa-trophy"></i> Level: <span id="profileLevel">ROOKIE</span></p>
-                    <p><i class="fas fa-code-branch"></i> Kode Referral: <span id="profileReferralCode">-</span></p>
-                    <button class="btn-logout" onclick="handleLogout()">LOGOUT</button>
-                </div>
-            </div>
-            
-            <div class="quick-menu">
-                <div class="quick-item active" data-page="store"><i class="fas fa-store"></i><span>STORE</span></div>
-                <div class="quick-item" data-page="chatroom"><i class="fas fa-comments"></i><span>LIVE CHAT</span></div>
-                <div class="quick-item" data-page="chatowner"><i class="fas fa-headset"></i><span>CHAT OWNER</span></div>
-                <div class="quick-item" data-page="profile"><i class="fas fa-user"></i><span>PROFIL</span></div>
             </div>
         </div>
-    </div>
-    
-    <div class="admin-link" onclick="goToAdmin()">
-        <i class="fas fa-user-shield"></i> ADMIN
-    </div>
-    
-    <!-- MODAL PEMBAYARAN -->
-    <div id="paymentModal" class="modal">
-        <div class="modal-content">
-            <h3 style="text-align:center;"><i class="fas fa-qrcode"></i> Pembayaran QRIS</h3>
-            <div id="paymentInfo"></div>
-            <div class="btn-group">
-                <button class="btn-cancel" onclick="cancelOrder()">BATAL</button>
-                <button class="btn-submit" onclick="checkPaymentStatus()">✅ Kirim & Cek Status</button>
-            </div>
-            <button class="btn-logout" onclick="closePaymentModal()" style="margin-top:10px;">Tutup</button>
+        
+        <!-- MAIN APP -->
+        <div id="mainApp" style="display: none;">
+            <div class="container" id="mainContent"></div>
         </div>
-    </div>
-    
-    <!-- MODAL FORM SEWA -->
-    <div id="sewaFormModal" class="modal">
-        <div class="modal-content">
-            <h3 style="text-align:center;"><i class="fab fa-whatsapp"></i> Form Sewa</h3>
-            <div class="form-group">
-                <input type="text" id="sewaWaNumber" placeholder="Nomor WhatsApp Aktif *">
-            </div>
-            <div class="form-group">
-                <input type="text" id="sewaWaLink" placeholder="Link Group WhatsApp *">
-            </div>
-            <div class="btn-group">
-                <button class="btn-cancel" onclick="closeSewaForm()">BATAL</button>
-                <button class="btn-submit" onclick="submitSewaOrder()">LANJUT BAYAR</button>
+        
+        <div class="admin-link" onclick="goToAdmin()">
+            <i class="fas fa-user-shield"></i> ADMIN
+        </div>
+        
+        <!-- MODALS -->
+        <div id="paymentModal" class="modal">
+            <div class="modal-content">
+                <h3 style="text-align:center;"><i class="fas fa-qrcode"></i> Pembayaran QRIS</h3>
+                <div id="paymentInfo"></div>
+                <div class="btn-group">
+                    <button class="btn-cancel" onclick="cancelOrder()">BATAL</button>
+                    <button class="btn-submit" onclick="checkPaymentStatus()">✅ Kirim & Cek Status</button>
+                </div>
+                <button class="btn-logout" onclick="closePaymentModal()" style="margin-top:10px;">Tutup</button>
             </div>
         </div>
-    </div>
-    
-    <div id="loadingOverlay" class="loading-overlay">
-        <div class="spinner"></div>
-        <p style="margin-top:20px;">Memproses...</p>
+        
+        <div id="sewaFormModal" class="modal">
+            <div class="modal-content">
+                <h3 style="text-align:center;"><i class="fab fa-whatsapp"></i> Form Sewa</h3>
+                <div class="form-group">
+                    <input type="text" id="sewaWaNumber" placeholder="Nomor WhatsApp Aktif *">
+                </div>
+                <div class="form-group">
+                    <input type="text" id="sewaWaLink" placeholder="Link Group WhatsApp *">
+                </div>
+                <div class="btn-group">
+                    <button class="btn-cancel" onclick="closeSewaForm()">BATAL</button>
+                    <button class="btn-submit" onclick="submitSewaOrder()">LANJUT BAYAR</button>
+                </div>
+            </div>
+        </div>
+        
+        <div id="loadingOverlay" class="loading-overlay">
+            <div class="spinner"></div>
+            <p style="margin-top:20px;">Memproses...</p>
+        </div>
     </div>
     
     <script>
@@ -1092,32 +921,79 @@
         firebase.initializeApp(firebaseConfig);
         const database = firebase.database();
         
+        // ==================== MAINTENANCE CHECK ====================
+        function checkMaintenance() {
+            database.ref('settings/maintenance/webstore').on('value', (snapshot) => {
+                const data = snapshot.val();
+                if (data && data.active === true) {
+                    const endTime = data.endTime ? new Date(data.endTime) : null;
+                    if (endTime && endTime > new Date()) {
+                        document.getElementById('maintenanceMode').style.display = 'flex';
+                        document.getElementById('normalApp').style.display = 'none';
+                        document.getElementById('maintenanceMessage').innerText = data.message || 'Web store sedang dalam perbaikan.';
+                        const timerInterval = setInterval(() => {
+                            const now = new Date();
+                            const diff = endTime - now;
+                            if (diff <= 0) {
+                                clearInterval(timerInterval);
+                                location.reload();
+                            } else {
+                                const hours = Math.floor(diff / (1000 * 60 * 60));
+                                const minutes = Math.floor((diff % (3600000)) / 60000);
+                                const seconds = Math.floor((diff % 60000) / 1000);
+                                document.getElementById('maintenanceTimer').innerHTML = `⏰ Selesai dalam: ${hours}h ${minutes}m ${seconds}s`;
+                            }
+                        }, 1000);
+                    } else if (data.active === true && !data.endTime) {
+                        document.getElementById('maintenanceMode').style.display = 'flex';
+                        document.getElementById('normalApp').style.display = 'none';
+                        document.getElementById('maintenanceMessage').innerText = data.message || 'Web store sedang dalam perbaikan.';
+                    } else {
+                        document.getElementById('maintenanceMode').style.display = 'none';
+                        document.getElementById('normalApp').style.display = 'block';
+                    }
+                } else {
+                    document.getElementById('maintenanceMode').style.display = 'none';
+                    document.getElementById('normalApp').style.display = 'block';
+                }
+            });
+        }
+        
         // ==================== TELEGRAM BOT ====================
         const TELEGRAM_BOT_TOKEN = '8352764997:AAEP5JE2llOvuoNFoJvDlATOl2Mrzo4VZ-M';
         const TELEGRAM_CHAT_ID = '7966336512';
-        
         async function sendToTelegram(message) {
             try {
-                const response = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        chat_id: TELEGRAM_CHAT_ID,
-                        text: message,
-                        parse_mode: 'HTML'
-                    })
+                await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text: message, parse_mode: 'HTML' })
                 });
-                const result = await response.json();
-                if (result.ok) {
-                    console.log('✅ Pesan terkirim ke Telegram');
-                    return true;
-                } else {
-                    console.error('❌ Gagal kirim:', result);
-                    return false;
-                }
-            } catch (error) {
-                console.error('Error koneksi Telegram:', error);
-                return false;
+            } catch (error) { console.error('Telegram error:', error); }
+        }
+        
+        // ==================== NOTIFICATION PERMISSION ====================
+        let notificationsEnabled = localStorage.getItem("notifications") === "true";
+        
+        function toggleNotifications() {
+            notificationsEnabled = !notificationsEnabled;
+            localStorage.setItem("notifications", notificationsEnabled);
+            showToast(notificationsEnabled ? "Notifikasi ON" : "Notifikasi OFF");
+            if (notificationsEnabled && Notification.permission === "default") {
+                Notification.requestPermission();
+            }
+            updateNotificationBadge();
+        }
+        
+        function updateNotificationBadge() {
+            const badge = document.getElementById('notificationBadge');
+            if (badge) {
+                badge.style.display = notificationsEnabled ? 'flex' : 'none';
+            }
+        }
+        
+        function showBrowserNotification(title, body) {
+            if (notificationsEnabled && Notification.permission === "granted") {
+                new Notification(title, { body: body, icon: "https://via.placeholder.com/64" });
             }
         }
         
@@ -1130,12 +1006,13 @@
         let pendingTransaction = null;
         let pendingProduct = null;
         let pendingSewaData = null;
-        let notificationsEnabled = localStorage.getItem("notifications") === "true";
         let currentSlide = 0;
         let slides = [];
         let slideInterval;
         let popupShown = false;
         let checkInterval = null;
+        let adminsList = [];
+        let currentChatAdmin = null;
         
         localStorage.setItem("deviceId", currentDeviceId);
         
@@ -1144,39 +1021,101 @@
         const ZAKI_CHECK_URL = 'https://qris.zakki.store/cektopup';
         const ZAKI_TOKEN = '13db95d8e39ea2';
         
+        // ==================== LOAD ADMINS & RESELLERS ====================
+        async function loadAdminsAndResellers() {
+            const sidebarMenu = document.getElementById('sidebarMenu');
+            while (sidebarMenu.children.length > 3) {
+                sidebarMenu.removeChild(sidebarMenu.lastChild);
+            }
+            
+            const usersSnap = await database.ref('users').once('value');
+            const usersData = usersSnap.val();
+            if (usersData) {
+                Object.values(usersData).forEach(user => {
+                    if (user.role === 'admin' || user.role === 'premium') {
+                        adminsList.push({ username: user.username, role: user.role, type: 'user' });
+                    }
+                });
+            }
+            
+            const resellersSnap = await database.ref('resellers').once('value');
+            const resellersData = resellersSnap.val();
+            if (resellersData) {
+                Object.values(resellersData).forEach(res => {
+                    adminsList.push({ username: res.username, role: 'reseller', type: 'reseller' });
+                });
+            }
+            
+            adminsList.forEach(admin => {
+                const li = document.createElement('li');
+                li.innerHTML = `<a href="#" onclick="openChatWithAdmin('${escapeHtml(admin.username)}')"><i class="fas fa-user-tie"></i> Chat ${escapeHtml(admin.username)}</a>`;
+                sidebarMenu.appendChild(li);
+            });
+        }
+        
+        // ==================== OPEN CHAT WITH ADMIN ====================
+        window.openChatWithAdmin = function(adminUsername) {
+            closeSidebar();
+            currentChatAdmin = adminUsername;
+            document.querySelectorAll('.quick-item').forEach(i => i.classList.remove('active'));
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('chatAdminPage').classList.add('active');
+            document.getElementById('chatAdminTitle').innerText = `Chat dengan ${adminUsername}`;
+            loadChatWithAdmin(adminUsername);
+        };
+        
+        function loadChatWithAdmin(adminUsername) {
+            const container = document.getElementById('chatAdminMessages');
+            if (!container) return;
+            
+            const chatRef = database.ref('chat_admin');
+            chatRef.off();
+            chatRef.on('value', (snapshot) => {
+                const data = snapshot.val();
+                container.innerHTML = '';
+                if (data) {
+                    const messages = Object.values(data)
+                        .filter(msg => (msg.userId === currentUserId && msg.adminUsername === adminUsername) || (msg.adminUsername === adminUsername && msg.userId === currentUserId))
+                        .sort((a, b) => a.timestamp - b.timestamp);
+                    messages.forEach(msg => {
+                        const msgDiv = document.createElement('div');
+                        msgDiv.className = msg.isFromUser ? 'chat-admin-msg-user' : 'chat-admin-msg-admin';
+                        msgDiv.innerHTML = `<div class="chat-admin-name">${msg.isFromUser ? 'Anda' : msg.adminUsername}</div><div>${escapeHtml(msg.text)}</div><div style="font-size:0.6rem;opacity:0.5;margin-top:4px;">${new Date(msg.timestamp).toLocaleTimeString()}</div>`;
+                        container.appendChild(msgDiv);
+                    });
+                    container.scrollTop = container.scrollHeight;
+                }
+            });
+        }
+        
+        window.sendChatAdminMessage = async function() {
+            const input = document.getElementById('chatAdminInput');
+            const text = input.value.trim();
+            if (!text || !currentChatAdmin) {
+                showToast("Pilih admin dulu dari menu samping!");
+                return;
+            }
+            await database.ref('chat_admin').push({
+                userId: currentUserId,
+                username: currentUsername,
+                adminUsername: currentChatAdmin,
+                text: text,
+                timestamp: Date.now(),
+                isFromUser: true
+            });
+            input.value = '';
+        };
+        
         // ==================== NOTIFIKASI POPUP ====================
         function showNotificationPopup(title, message, type = 'info') {
             const existing = document.querySelector('.notification-popup');
             if (existing) existing.remove();
-            
             const popup = document.createElement('div');
             popup.className = `notification-popup ${type}`;
-            popup.innerHTML = `
-                <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <strong>${title}</strong>
-                    <span style="cursor:pointer;" onclick="this.parentElement.parentElement.remove()">✕</span>
-                </div>
-                <div style="margin-top: 8px; font-size: 0.85rem;">${message}</div>
-            `;
+            popup.innerHTML = `<div style="display: flex; justify-content: space-between; align-items: center;"><strong>${title}</strong><span style="cursor:pointer;" onclick="this.parentElement.parentElement.remove()">✕</span></div><div style="margin-top: 8px; font-size: 0.85rem;">${message}</div>`;
             document.body.appendChild(popup);
-            
-            setTimeout(() => {
-                if (popup) popup.remove();
-            }, 10000);
-        }
-        
-        // ==================== LISTENER KONFIRMASI SEWA ====================
-        function listenSewaConfirmation() {
-            database.ref('sewa_orders').orderByChild('userId').equalTo(currentUserId).on('child_added', (snapshot) => {
-                const order = snapshot.val();
-                if (order.status === 'success' && order.confirmationMessage && !order.confirmationShown) {
-                    showNotificationPopup('✅ Pesanan Disetujui!', order.confirmationMessage, 'success');
-                    database.ref(`sewa_orders/${snapshot.key}`).update({ confirmationShown: true });
-                } else if (order.status === 'rejected' && order.confirmationMessage && !order.confirmationShown) {
-                    showNotificationPopup('❌ Pesanan Ditolak', order.confirmationMessage, 'error');
-                    database.ref(`sewa_orders/${snapshot.key}`).update({ confirmationShown: true });
-                }
-            });
+            setTimeout(() => { if (popup) popup.remove(); }, 8000);
+            showBrowserNotification(title, message);
         }
         
         // ==================== SIDEBAR ====================
@@ -1184,17 +1123,12 @@
             document.getElementById('sidebar').classList.toggle('open');
             document.getElementById('sidebarOverlay').classList.toggle('open');
         }
-        function closeSidebar() { document.getElementById('sidebar').classList.remove('open'); document.getElementById('sidebarOverlay').classList.remove('open'); }
-        function openWhatsApp() { window.open('https://wa.me/6285189712417', '_blank'); }
-        function openTikTok() { window.open('https://www.tiktok.com/@r_itsmyinitials', '_blank'); }
-        function openChatOwnerWeb() {
-            document.querySelectorAll('.quick-item').forEach(i => i.classList.remove('active'));
-            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-            document.getElementById('chatownerPage').classList.add('active');
-            document.querySelector('.quick-item[data-page="chatowner"]').classList.add('active');
-            loadChatOwnerMessages();
-            closeSidebar();
+        function closeSidebar() { 
+            document.getElementById('sidebar').classList.remove('open'); 
+            document.getElementById('sidebarOverlay').classList.remove('open'); 
         }
+        function openWhatsApp() { window.open('https://wa.me/6285189712417', '_blank'); closeSidebar(); }
+        function openTikTok() { window.open('https://www.tiktok.com/@r_itsmyinitials', '_blank'); closeSidebar(); }
         function showHistory() {
             document.querySelectorAll('.quick-item').forEach(i => i.classList.remove('active'));
             document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
@@ -1210,42 +1144,20 @@
                 addChatRoomMessage(msg);
             });
         }
-        
         function addChatRoomMessage(msg) {
             const container = document.getElementById('chatRoomMessages');
+            if (!container) return;
             const messageDiv = document.createElement('div');
             messageDiv.className = `chat-room-message ${msg.userId === currentUserId ? 'own' : 'other'}`;
             messageDiv.innerHTML = `<div class="chat-room-username">${escapeHtml(msg.username)} ${msg.role === 'admin' ? '👑' : ''}</div><div>${escapeHtml(msg.text)}</div><div class="chat-room-time">${new Date(msg.timestamp).toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'})}</div>`;
             container.appendChild(messageDiv);
             container.scrollTop = container.scrollHeight;
         }
-        
         function sendChatRoomMessage() {
             const input = document.getElementById('chatRoomInput');
             const text = input.value.trim();
             if (!text) return;
             database.ref('chat_room').push({ userId: currentUserId, username: currentUsername, role: currentUserData?.role || 'member', text: text, timestamp: Date.now() });
-            input.value = '';
-        }
-        
-        // ==================== CHAT OWNER WEB ====================
-        function loadChatOwnerMessages() {
-            database.ref('chat_owner_web').orderByChild('timestamp').on('value', (snapshot) => {
-                const data = snapshot.val();
-                const container = document.getElementById('chatOwnerMessagesWeb');
-                if (!data) { container.innerHTML = '<div style="text-align:center;padding:20px;">Belum ada pesan</div>'; return; }
-                const messages = Object.values(data).filter(msg => msg.userId === currentUserId).sort((a, b) => a.timestamp - b.timestamp);
-                if (messages.length === 0) { container.innerHTML = '<div style="text-align:center;padding:20px;">Belum ada pesan dengan owner</div>'; return; }
-                container.innerHTML = messages.map(msg => `<div class="${msg.isFromUser ? 'chat-owner-msg-user' : 'chat-owner-msg-admin'}"><div class="chat-owner-name">${msg.isFromUser ? 'Anda' : 'Owner'}</div><div>${escapeHtml(msg.text)}</div><div style="font-size:0.6rem; opacity:0.5; margin-top:4px;">${new Date(msg.timestamp).toLocaleTimeString()}</div></div>`).join('');
-                container.scrollTop = container.scrollHeight;
-            });
-        }
-        
-        function sendChatOwnerMessage() {
-            const input = document.getElementById('chatOwnerInputWeb');
-            const text = input.value.trim();
-            if (!text) return;
-            database.ref('chat_owner_web').push({ userId: currentUserId, username: currentUsername, text: text, timestamp: Date.now(), isFromUser: true, isAdmin: false });
             input.value = '';
         }
         
@@ -1255,21 +1167,22 @@
             const snapshot = await historyRef.once('value');
             const data = snapshot.val();
             const container = document.getElementById('historyList');
+            if (!container) return;
             if (!data || Object.keys(data).length === 0) { container.innerHTML = '<div style="text-align:center; padding:20px;">Belum ada transaksi</div>'; return; }
             const historyArray = Object.values(data).sort((a,b) => b.timestamp - a.timestamp);
-            container.innerHTML = historyArray.map(trans => `<div class="history-item" style="background:rgba(0,0,0,0.4); border-radius:16px; padding:12px; margin-bottom:10px;"><div><strong>${escapeHtml(trans.productName)}</strong></div><div>Rp ${trans.amount?.toLocaleString() || 0}</div><div class="history-id">ID Transaksi: ${trans.transactionId}</div><div><small>${new Date(trans.timestamp).toLocaleString()}</small></div><div><span style="background:#28a745; padding:2px 8px; border-radius:12px; font-size:0.7rem;">${trans.status || 'success'}</span></div></div>`).join('');
+            container.innerHTML = historyArray.map(trans => `<div class="history-item"><div><strong>${escapeHtml(trans.productName)}</strong></div><div>Rp ${trans.amount?.toLocaleString() || 0}</div><div class="history-id">ID Transaksi: ${trans.transactionId}</div><div><small>${new Date(trans.timestamp).toLocaleString()}</small></div><div><span style="background:#28a745; padding:2px 8px; border-radius:12px; font-size:0.7rem;">${trans.status || 'success'}</span></div></div>`).join('');
         }
         
-        // ==================== POP UP IKLAN ====================
+        // ==================== POPUP IKLAN ====================
         function loadPopupSettings() {
             database.ref('settings/popup').on('value', (snapshot) => {
                 const popup = snapshot.val();
                 if (popup && popup.enabled && !popupShown) {
                     document.getElementById('popupTitle').innerText = popup.title || 'Channel WhatsApp';
-                    document.getElementById('popupDesc').innerHTML = popup.desc || 'Gabung ke Channel WhatsApp kami sekarang!';
+                    document.getElementById('popupDesc').innerHTML = popup.desc || 'Gabung ke Channel WhatsApp kami sekarang!<br>Dapatkan update terbaru dan info penting<br>Jangan sampai ketinggalan';
                     document.getElementById('popupBtn').innerHTML = popup.btnText || 'Gabung Channel';
                     if (popup.link) window.popupLink = popup.link;
-                    setTimeout(() => { document.getElementById('popupOverlay').classList.add('active'); popupShown = true; }, 2000);
+                    setTimeout(() => { document.getElementById('popupOverlay').classList.add('active'); popupShown = true; }, 1500);
                 }
             });
         }
@@ -1284,14 +1197,6 @@
             });
         }
         
-        // ==================== NOTIFIKASI ====================
-        function toggleNotifications() {
-            notificationsEnabled = !notificationsEnabled;
-            localStorage.setItem("notifications", notificationsEnabled);
-            showToast(notificationsEnabled ? "Notifikasi ON" : "Notifikasi OFF");
-            if (notificationsEnabled && Notification.permission === "default") Notification.requestPermission();
-        }
-        
         // ==================== THUMBNAIL SLIDER ====================
         function loadSlides() {
             database.ref('settings/slides').on('value', (snapshot) => {
@@ -1304,6 +1209,7 @@
         function renderSlider() {
             const slider = document.getElementById('slider');
             const dots = document.getElementById('sliderDots');
+            if (!slider) return;
             if (slides.length === 0) { slider.innerHTML = `<div class="slide"><img src="https://via.placeholder.com/500x180?text=RayyxPrimze+Store" alt="Slide"></div>`; dots.innerHTML = ''; return; }
             slider.innerHTML = slides.map(slide => `<div class="slide"><img src="${escapeHtml(slide.imageUrl)}" alt="Slide" onerror="this.src='https://via.placeholder.com/500x180?text=Error'"></div>`).join('');
             dots.innerHTML = slides.map((_, i) => `<div class="dot ${i === currentSlide ? 'active' : ''}" onclick="goToSlide(${i})"></div>`).join('');
@@ -1315,8 +1221,8 @@
         function updateSlidePosition() { const slider = document.getElementById('slider'); if (slider) slider.style.transform = `translateX(-${currentSlide * 100}%)`; document.querySelectorAll('.dot').forEach((dot, i) => dot.classList.toggle('active', i === currentSlide)); }
         
         // ==================== AUTH ====================
-        function showError(msg) { const errorDiv = document.getElementById('errorMsg'); errorDiv.innerHTML = `<i class="fas fa-exclamation-triangle"></i> ${msg}`; errorDiv.classList.add('show'); }
-        function hideError() { document.getElementById('errorMsg').classList.remove('show'); }
+        function showError(msg) { const errorDiv = document.getElementById('errorMsg'); if(errorDiv){ errorDiv.innerHTML = `<i class="fas fa-exclamation-triangle"></i> ${msg}`; errorDiv.classList.add('show'); } }
+        function hideError() { const errorDiv = document.getElementById('errorMsg'); if(errorDiv) errorDiv.classList.remove('show'); }
         function showLoading() { document.getElementById('loadingOverlay').classList.add('show'); }
         function hideLoading() { document.getElementById('loadingOverlay').classList.remove('show'); }
         
@@ -1387,23 +1293,19 @@
         
         function updateUserDisplay() {
             if (!currentUserData) return;
-            document.getElementById("userKoin").innerText = currentUserData.koin || 0;
-            document.getElementById("userLevel").innerText = currentUserData.level || "ROOKIE";
-            document.getElementById("userName").innerText = currentUserData.username || "-";
-            document.getElementById("profileUsername").innerText = currentUserData.username || "-";
-            document.getElementById("profileKoin").innerText = currentUserData.koin || 0;
-            document.getElementById("profileLevel").innerText = currentUserData.level || "ROOKIE";
-            document.getElementById("profileReferralCode").innerText = currentUserData.referralCode || "-";
-            document.getElementById("profileRole").innerText = (currentUserData.role || "member").toUpperCase();
+            const ids = ['userKoin', 'userLevel', 'userName', 'profileUsername', 'profileKoin', 'profileLevel', 'profileReferralCode', 'profileRole'];
+            const values = [currentUserData.koin || 0, currentUserData.level || 'ROOKIE', currentUserData.username || '-', currentUserData.username || '-', currentUserData.koin || 0, currentUserData.level || 'ROOKIE', currentUserData.referralCode || '-', (currentUserData.role || 'member').toUpperCase()];
+            ids.forEach((id, i) => { const el = document.getElementById(id); if(el) el.innerText = values[i]; });
         }
         
         // ==================== PRODUCTS ====================
         function renderProducts(products) {
             const grid = document.getElementById("productsGrid");
+            if (!grid) return;
             let filtered = products;
             if (currentCategory !== "semua") filtered = products.filter(p => p.category === currentCategory);
             if (!filtered || filtered.length === 0) { grid.innerHTML = `<div style="text-align:center; padding:40px;">✨ Tidak ada produk ✨</div>`; return; }
-            grid.innerHTML = filtered.map(prod => `<div class="product-card">${prod.thumbnail ? `<img src="${escapeHtml(prod.thumbnail)}" class="product-thumb" onerror="this.src='https://via.placeholder.com/300x120?text=No+Image'">` : ''}<div class="product-header"><span class="product-name">${escapeHtml(prod.name)}</span><span class="product-badge ${prod.category}">${prod.category.toUpperCase()}</span></div><div class="product-price">Rp ${prod.price?.toLocaleString() || 0}</div><div class="product-stock"><i class="fas fa-box"></i> Stok: ${prod.stock || 0}</div><div class="pin-message"><i class="fas fa-thumbtack"></i> ${escapeHtml(prod.pinMessage || '')}</div><button class="btn-beli" onclick="handleBuyProduct('${prod.id}', '${escapeHtml(prod.name)}', ${prod.price}, '${prod.category}', '${escapeHtml(prod.linkDownload || '')}')" ${(prod.stock || 0) <= 0 ? 'disabled style="opacity:0.5;"' : ''}>${(prod.stock || 0) <= 0 ? 'STOK HABIS' : 'BELI SEKARANG'}</button></div>`).join('');
+            grid.innerHTML = filtered.map(prod => `<div class="product-card">${prod.thumbnail ? `<img src="${escapeHtml(prod.thumbnail)}" class="product-thumb" onerror="this.src='https://via.placeholder.com/300x120?text=No+Image'">` : ''}<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;"><span class="product-name">${escapeHtml(prod.name)}</span><span class="product-badge ${prod.category}">${prod.category.toUpperCase()}</span></div><div class="product-price">Rp ${prod.price?.toLocaleString() || 0}</div><div class="product-stock"><i class="fas fa-box"></i> Stok: ${prod.stock || 0}</div><div class="pin-message"><i class="fas fa-thumbtack"></i> ${escapeHtml(prod.pinMessage || '')}</div><button class="btn-beli" onclick="handleBuyProduct('${prod.id}', '${escapeHtml(prod.name)}', ${prod.price}, '${prod.category}', '${escapeHtml(prod.linkDownload || '')}')" ${(prod.stock || 0) <= 0 ? 'disabled style="opacity:0.5;"' : ''}>${(prod.stock || 0) <= 0 ? 'STOK HABIS' : 'BELI SEKARANG'}</button></div>`).join('');
         }
         
         function handleBuyProduct(productId, productName, productPrice, category, linkDownload) {
@@ -1423,227 +1325,99 @@
             closeSewaForm();
             showLoading();
             try {
-                const response = await fetch(ZAKI_API_URL, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ token: ZAKI_TOKEN, nominal: pendingProduct.price })
-                });
+                const response = await fetch(ZAKI_API_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: ZAKI_TOKEN, nominal: pendingProduct.price }) });
                 const result = await response.json();
                 hideLoading();
-                if (result.code === 201 && result.status === "success") {
-                    pendingTransaction = result.data;
-                    showPaymentModal(result.data);
-                } else {
-                    showToast("Gagal membuat pembayaran: " + (result.message || "Unknown error"));
-                }
-            } catch (error) {
-                hideLoading();
-                showToast("Error koneksi ke payment gateway!");
-                console.error(error);
-            }
+                if (result.code === 201 && result.status === "success") { pendingTransaction = result.data; showPaymentModal(result.data); }
+                else showToast("Gagal membuat pembayaran: " + (result.message || "Unknown error"));
+            } catch (error) { hideLoading(); showToast("Error koneksi ke payment gateway!"); }
         }
         
         async function buyScriptProduct() {
             if (!pendingProduct.linkDownload) { showToast("Link download tidak tersedia!"); return; }
             showLoading();
             try {
-                const response = await fetch(ZAKI_API_URL, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ token: ZAKI_TOKEN, nominal: pendingProduct.price })
-                });
+                const response = await fetch(ZAKI_API_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: ZAKI_TOKEN, nominal: pendingProduct.price }) });
                 const result = await response.json();
                 hideLoading();
-                if (result.code === 201 && result.status === "success") {
-                    pendingTransaction = result.data;
-                    showPaymentModal(result.data);
-                } else {
-                    showToast("Gagal membuat pembayaran: " + (result.message || "Unknown error"));
-                }
-            } catch (error) {
-                hideLoading();
-                showToast("Error koneksi ke payment gateway!");
-                console.error(error);
-            }
+                if (result.code === 201 && result.status === "success") { pendingTransaction = result.data; showPaymentModal(result.data); }
+                else showToast("Gagal membuat pembayaran!");
+            } catch (error) { hideLoading(); showToast("Error koneksi!"); }
         }
         
         function showPaymentModal(transaction) {
             const modal = document.getElementById("paymentModal");
             const paymentInfo = document.getElementById("paymentInfo");
-            
-            paymentInfo.innerHTML = `
-                <div style="text-align:center;">
-                    <p><strong>${escapeHtml(pendingProduct?.name)}</strong></p>
-                    <p>Nominal: Rp ${transaction.rincian?.nominal_request?.toLocaleString() || 0}</p>
-                    <p>Kode Unik: ${transaction.rincian?.kode_unik || 0}</p>
-                    <p><strong>Total Bayar: Rp ${transaction.rincian?.total_bayar?.toLocaleString() || 0}</strong></p>
-                    <p>ID Transaksi: <strong id="transactionId" style="font-family:monospace;">${transaction.id_transaksi}</strong></p>
-                    <p style="font-size:12px; color:#ffc107;">Expired: ${new Date(transaction.expired_at).toLocaleString()}</p>
-                    ${transaction.qris_image ? `<img src="${transaction.qris_image}" class="qris-image" alt="QRIS" style="border-radius:20px; margin:15px auto;">` : ''}
-                    <p style="font-size:12px; margin-top:10px;">Scan QRIS di atas untuk membayar</p>
-                    <p style="font-size:11px; color:#ffd700;">Setelah bayar, klik tombol "Cek Status"</p>
-                </div>
-            `;
-            
+            paymentInfo.innerHTML = `<div style="text-align:center;"><p><strong>${escapeHtml(pendingProduct?.name)}</strong></p><p>Total Bayar: Rp ${transaction.rincian?.total_bayar?.toLocaleString() || 0}</p><p>ID Transaksi: <strong id="transactionId" style="font-family:monospace;">${transaction.id_transaksi}</strong></p>${transaction.qris_image ? `<img src="${transaction.qris_image}" class="qris-image" alt="QRIS">` : ''}<p style="font-size:12px; margin-top:10px;">Scan QRIS lalu bayar, setelah itu klik Cek Status</p></div>`;
             modal.classList.add("active");
-            
-            // Mulai auto cek setiap 5 detik (maks 12x = 1 menit)
             if (checkInterval) clearInterval(checkInterval);
             let checkCount = 0;
-            checkInterval = setInterval(async () => {
-                checkCount++;
-                if (checkCount > 12) {
-                    clearInterval(checkInterval);
-                    showToast("⏰ Waktu cek otomatis habis. Silakan cek manual.");
-                    return;
-                }
-                await autoCheckPaymentStatus();
-            }, 5000);
+            checkInterval = setInterval(async () => { checkCount++; if (checkCount > 12) { clearInterval(checkInterval); return; } await autoCheckPaymentStatus(); }, 5000);
         }
         
         async function autoCheckPaymentStatus() {
             if (!pendingTransaction || !pendingTransaction.id_transaksi) return;
-            
             try {
                 const response = await fetch(`${ZAKI_CHECK_URL}?idtopup=${pendingTransaction.id_transaksi}`);
                 const result = await response.json();
-                
-                console.log("Auto check result:", result);
-                
-                // SUCCESS: code 200 dan kategori_status SUCCESS
                 if (result.code === 200 && result.kategori_status === "SUCCESS") {
                     clearInterval(checkInterval);
                     await processSuccessfulPayment(result);
                     return true;
                 }
-                // PENDING
-                else if (result.kategori_status === "PENDING") {
-                    // Belum bayar, diam saja
-                    console.log("⏳ Menunggu pembayaran...");
-                }
-                // NOT FOUND
-                else if (result.code === 404 || result.status === "not_found") {
-                    console.log("⏳ Transaksi belum ditemukan");
-                }
                 return false;
-            } catch (error) {
-                console.error("Auto check error:", error);
-                return false;
-            }
+            } catch (error) { return false; }
         }
         
         async function checkPaymentStatus() {
-            if (!pendingTransaction || !pendingTransaction.id_transaksi) {
-                showToast("Tidak ada transaksi pending!");
-                return;
-            }
-            
+            if (!pendingTransaction || !pendingTransaction.id_transaksi) { showToast("Tidak ada transaksi pending!"); return; }
             showLoading();
-            
             try {
                 const response = await fetch(`${ZAKI_CHECK_URL}?idtopup=${pendingTransaction.id_transaksi}`);
                 const result = await response.json();
                 hideLoading();
-                
-                console.log("Manual check result:", result);
-                
-                // SUCCESS
                 if (result.code === 200 && result.kategori_status === "SUCCESS") {
                     if (checkInterval) clearInterval(checkInterval);
                     await processSuccessfulPayment(result);
-                }
-                // PENDING
-                else if (result.kategori_status === "PENDING") {
-                    showToast("⏳ Pembayaran masih pending. Silakan selesaikan pembayaran dan cek lagi.");
-                }
-                // NOT FOUND
-                else if (result.code === 404 || result.status === "not_found") {
-                    showToast("❌ Transaksi tidak ditemukan. Pastikan ID transaksi benar.");
-                }
-                else {
+                } else if (result.kategori_status === "PENDING") {
+                    showToast("⏳ Pembayaran masih pending. Silakan selesaikan pembayaran.");
+                } else {
                     showToast("❌ Pembayaran belum terdeteksi. Silakan scan QRIS dan bayar.");
                 }
-            } catch (error) {
-                hideLoading();
-                showToast("Error mengecek status pembayaran!");
-                console.error(error);
-            }
+            } catch (error) { hideLoading(); showToast("Error mengecek status!"); }
         }
         
         async function processSuccessfulPayment(result) {
-            showToast("✅ Pembayaran berhasil dikonfirmasi!");
-            
+            showToast("✅ Pembayaran berhasil!");
             const productRef = database.ref(`products/${pendingProduct.id}`);
             const productSnap = await productRef.once('value');
             const product = productSnap.val();
-            
             if (product && product.stock > 0) {
                 await productRef.update({ stock: product.stock - 1 });
-                
                 const transactionId = pendingTransaction.id_transaksi;
                 const historyRef = database.ref(`transactions/${currentUserId}`);
-                await historyRef.push({
-                    productName: pendingProduct.name,
-                    amount: pendingProduct.price,
-                    transactionId: transactionId,
-                    status: 'success',
-                    timestamp: Date.now()
-                });
+                await historyRef.push({ productName: pendingProduct.name, amount: pendingProduct.price, transactionId: transactionId, status: 'success', timestamp: Date.now() });
                 
                 if (pendingProduct.category === 'sewa' && pendingSewaData) {
-                    // Tampilkan popup "Data terkirim"
-                    showNotificationPopup('📋 Data Terkirim!', 'Data sewa Anda telah terkirim ke admin. Menunggu konfirmasi dari admin. Anda akan mendapat notifikasi jika disetujui.', 'info');
-                    
-                    // Kirim ke Telegram
+                    showNotificationPopup('📋 Data Terkirim!', 'Data sewa Anda telah terkirim ke admin. Menunggu konfirmasi.', 'info');
                     const telegramMessage = `🔔 *PESANAN SEWA BARU* 🔔\n\n👤 *Username:* ${currentUsername}\n📦 *Produk:* ${pendingProduct.name}\n💰 *Harga:* Rp ${pendingProduct.price}\n📱 *No WA:* ${pendingSewaData.waNumber}\n🔗 *Link Group:* ${pendingSewaData.waLink}\n🆔 *ID Transaksi:* ${transactionId}\n⏰ *Waktu:* ${new Date().toLocaleString()}`;
                     await sendToTelegram(telegramMessage);
-                    
-                    // Simpan ke database sewa_orders
-                    await database.ref('sewa_orders').push({
-                        userId: currentUserId,
-                        username: currentUsername,
-                        productName: pendingProduct.name,
-                        productId: pendingProduct.id,
-                        waNumber: pendingSewaData.waNumber,
-                        waLink: pendingSewaData.waLink,
-                        amount: pendingProduct.price,
-                        transactionId: transactionId,
-                        status: 'pending',
-                        createdAt: new Date().toISOString()
-                    });
+                    await database.ref('sewa_orders').push({ userId: currentUserId, username: currentUsername, productName: pendingProduct.name, productId: pendingProduct.id, waNumber: pendingSewaData.waNumber, waLink: pendingSewaData.waLink, amount: pendingProduct.price, transactionId: transactionId, status: 'pending', createdAt: new Date().toISOString() });
                     showToast("Data sewa terkirim! Menunggu konfirmasi admin.");
                 } else if (pendingProduct.category === 'script' && pendingProduct.linkDownload) {
                     window.open(pendingProduct.linkDownload, '_blank');
                     showToast(`✅ Berhasil membeli ${pendingProduct.name}!`);
                 }
-                
                 const koinDidapat = Math.floor(pendingProduct.price / 100);
-                await database.ref(`users/${currentUserId}`).update({
-                    koin: (currentUserData.koin || 0) + koinDidapat
-                });
+                await database.ref(`users/${currentUserId}`).update({ koin: (currentUserData.koin || 0) + koinDidapat });
                 currentUserData.koin = (currentUserData.koin || 0) + koinDidapat;
                 updateUserDisplay();
-            }
-            
-            closePaymentModal();
-        }
-        
-        function cancelOrder() {
-            if (confirm("Batalkan pesanan?")) {
-                if (checkInterval) clearInterval(checkInterval);
-                pendingTransaction = null;
-                pendingProduct = null;
-                pendingSewaData = null;
                 closePaymentModal();
-                showToast("Pesanan dibatalkan.");
-            }
+            } else { closePaymentModal(); showToast("Stok produk habis!"); }
         }
         
-        function closePaymentModal() {
-            document.getElementById("paymentModal").classList.remove("active");
-            if (checkInterval) clearInterval(checkInterval);
-            pendingTransaction = null;
-        }
+        function cancelOrder() { if (confirm("Batalkan pesanan?")) { if (checkInterval) clearInterval(checkInterval); pendingTransaction = null; pendingProduct = null; pendingSewaData = null; closePaymentModal(); showToast("Pesanan dibatalkan."); } }
+        function closePaymentModal() { document.getElementById("paymentModal").classList.remove("active"); if (checkInterval) clearInterval(checkInterval); pendingTransaction = null; }
         
         function loadProducts() {
             database.ref('products').on('value', (snapshot) => {
@@ -1663,7 +1437,6 @@
                     document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
                     document.getElementById(`${page}Page`).classList.add('active');
                     if (page === 'chatroom') loadChatRoom();
-                    if (page === 'chatowner') loadChatOwnerMessages();
                 });
             });
         }
@@ -1680,7 +1453,6 @@
             });
         }
         
-        // ==================== TOAST ====================
         function showToast(msg) {
             let existing = document.querySelector(".toast");
             if (existing) existing.remove();
@@ -1696,7 +1468,6 @@
             return str.replace(/[&<>]/g, function(m) { if (m === '&') return '&amp;'; if (m === '<') return '&lt;'; if (m === '>') return '&gt;'; return m; });
         }
         
-        // ==================== TABS ====================
         function initTabs() {
             document.querySelectorAll('.tab-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
@@ -1710,6 +1481,97 @@
             });
         }
         
+        async function loadMainContent() {
+            const mainContainer = document.getElementById('mainContent');
+            mainContainer.innerHTML = `
+                <div class="store-header">
+                    <div class="logo">
+                        <h1><i class="fas fa-crown"></i> RayyxPrimze</h1>
+                        <p>SCRIPT & SEWA BOT</p>
+                    </div>
+                    <div class="header-stats">
+                        <div class="stat-card"><i class="fas fa-coins"></i> <span id="userKoin">0</span></div>
+                        <div class="stat-card"><i class="fas fa-trophy"></i> <span id="userLevel">ROOKIE</span></div>
+                        <div class="stat-card"><i class="fas fa-user"></i> <span id="userName">-</span></div>
+                        <div class="stat-card notification-bell" onclick="toggleNotifications()">
+                            <i class="fas fa-bell"></i>
+                            <span id="notificationBadge" class="notification-badge" style="display:none;">●</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="slider-container" id="sliderContainer">
+                    <button class="slider-btn slider-prev" onclick="prevSlide()">❮</button>
+                    <div class="slider" id="slider"><div class="slide"><img src="https://via.placeholder.com/500x180?text=RayyxPrimze+Store" alt="Slide"></div></div>
+                    <button class="slider-btn slider-next" onclick="nextSlide()">❯</button>
+                    <div class="slider-dots" id="sliderDots"></div>
+                </div>
+                
+                <div id="storePage" class="page active">
+                    <div class="kategori-tabs" id="kategoriTabs">
+                        <div class="kategori-btn active" data-kat="semua">SEMUA</div>
+                        <div class="kategori-btn" data-kat="sewa">SEWA</div>
+                        <div class="kategori-btn" data-kat="script">SCRIPT</div>
+                    </div>
+                    <div class="products-grid" id="productsGrid"></div>
+                </div>
+                
+                <div id="chatroomPage" class="page">
+                    <div class="chat-room-container">
+                        <div class="chat-room-header"><i class="fas fa-comments"></i> Live Chat Room</div>
+                        <div class="chat-room-messages" id="chatRoomMessages"></div>
+                        <div class="chat-room-input-area">
+                            <input type="text" id="chatRoomInput" placeholder="Ketik pesan...">
+                            <button onclick="sendChatRoomMessage()"><i class="fas fa-paper-plane"></i></button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="chatAdminPage" class="page">
+                    <div class="chat-admin-container">
+                        <div class="chat-room-header"><i class="fas fa-headset"></i> <span id="chatAdminTitle">Chat Admin</span></div>
+                        <div class="chat-admin-messages" id="chatAdminMessages"></div>
+                        <div class="chat-admin-input-area">
+                            <input type="text" id="chatAdminInput" placeholder="Ketik pesan...">
+                            <button onclick="sendChatAdminMessage()"><i class="fas fa-paper-plane"></i></button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="historyPage" class="page">
+                    <div class="profile-card">
+                        <h3><i class="fas fa-history"></i> Riwayat Transaksi</h3>
+                        <div id="historyList" style="margin-top: 16px;"></div>
+                    </div>
+                </div>
+                
+                <div id="profilePage" class="page">
+                    <div class="profile-card">
+                        <div class="profile-avatar"><i class="fas fa-user"></i></div>
+                        <h3 id="profileUsername">-</h3>
+                        <span class="role-badge" id="profileRole">MEMBER</span>
+                        <p style="margin: 12px 0;"><i class="fas fa-coins"></i> Koin: <span id="profileKoin">0</span></p>
+                        <p><i class="fas fa-trophy"></i> Level: <span id="profileLevel">ROOKIE</span></p>
+                        <p><i class="fas fa-code-branch"></i> Kode Referral: <span id="profileReferralCode">-</span></p>
+                        <button class="btn-logout" onclick="handleLogout()">LOGOUT</button>
+                    </div>
+                </div>
+                
+                <div class="quick-menu">
+                    <div class="quick-item active" data-page="store"><i class="fas fa-store"></i><span>STORE</span></div>
+                    <div class="quick-item" data-page="chatroom"><i class="fas fa-comments"></i><span>LIVE CHAT</span></div>
+                    <div class="quick-item" data-page="profile"><i class="fas fa-user"></i><span>PROFIL</span></div>
+                </div>
+            `;
+            
+            initNavigation();
+            initKategori();
+            loadProducts();
+            loadSlides();
+            loadHistory();
+            updateNotificationBadge();
+        }
+        
         // ==================== CHECK SESSION ====================
         async function checkSession() {
             if (currentUserId) {
@@ -1717,8 +1579,13 @@
                 if (valid) {
                     document.getElementById('authSection').style.display = 'none';
                     document.getElementById('mainApp').style.display = 'block';
-                    loadProducts(); loadSlides(); loadPopupSettings(); loadBrightness(); initNavigation(); initKategori(); listenSewaConfirmation();
-                    if (notificationsEnabled && Notification.permission === "default") Notification.requestPermission();
+                    await loadMainContent();
+                    loadPopupSettings();
+                    loadBrightness();
+                    await loadAdminsAndResellers();
+                    if (notificationsEnabled && Notification.permission === "default") {
+                        Notification.requestPermission();
+                    }
                     return true;
                 }
             }
@@ -1729,7 +1596,9 @@
         }
         
         const bgVideo = document.getElementById('bgVideo');
-        bgVideo.onerror = () => { bgVideo.style.display = 'none'; };
+        if (bgVideo) bgVideo.onerror = () => { bgVideo.style.display = 'none'; };
+        
+        checkMaintenance();
         checkSession();
     </script>
 </body>
