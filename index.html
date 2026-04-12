@@ -821,6 +821,20 @@
         .product-header {
             position: relative;
         }
+        
+        /* Tools Zone Button */
+        .tools-link {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255,215,0,0.2);
+        }
+        .tools-link a {
+            color: #ffd700;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
     </style>
 </head>
 <body>
@@ -865,6 +879,7 @@
                 <li><a href="#" onclick="openWhatsApp()"><i class="fab fa-whatsapp"></i> WhatsApp Official</a></li>
                 <li><a href="#" onclick="openTikTok()"><i class="fab fa-tiktok"></i> TikTok</a></li>
                 <li><a href="#" onclick="showHistory()"><i class="fas fa-history"></i> Riwayat Transaksi</a></li>
+                <li><a href="tools.html" target="_blank"><i class="fas fa-gamepad"></i> Tools Zone</a></li>
             </ul>
         </div>
         
@@ -913,16 +928,32 @@
             <i class="fas fa-user-shield"></i> ADMIN
         </div>
         
-        <!-- MODAL PEMBAYARAN (SEMENTARA, UNTUK FALLBACK) -->
+        <!-- MODALS -->
         <div id="paymentModal" class="modal">
             <div class="modal-content">
                 <h3 style="text-align:center;"><i class="fas fa-qrcode"></i> Pembayaran QRIS</h3>
                 <div id="paymentInfo"></div>
                 <div class="btn-group">
                     <button class="btn-cancel" onclick="cancelOrder()">BATAL</button>
-                    <button class="btn-submit" onclick="checkPaymentStatusFallback()">✅ Kirim & Cek Status</button>
+                    <button class="btn-submit" onclick="checkPaymentStatus()">✅ Kirim & Cek Status</button>
                 </div>
                 <button class="btn-logout" onclick="closePaymentModal()" style="margin-top:10px;">Tutup</button>
+            </div>
+        </div>
+        
+        <div id="sewaFormModal" class="modal">
+            <div class="modal-content">
+                <h3 style="text-align:center;"><i class="fab fa-whatsapp"></i> Form Sewa</h3>
+                <div class="form-group">
+                    <input type="text" id="sewaWaNumber" placeholder="Nomor WhatsApp Aktif *">
+                </div>
+                <div class="form-group">
+                    <input type="text" id="sewaWaLink" placeholder="Link Group WhatsApp *">
+                </div>
+                <div class="btn-group">
+                    <button class="btn-cancel" onclick="closeSewaForm()">BATAL</button>
+                    <button class="btn-submit" onclick="submitSewaOrder()">LANJUT BAYAR</button>
+                </div>
             </div>
         </div>
         
@@ -1042,20 +1073,29 @@
         let currentUserData = null;
         let currentCategory = "semua";
         let currentDeviceId = localStorage.getItem("deviceId") || "device_" + Date.now() + "_" + Math.random().toString(36).substr(2, 10);
+        let pendingTransaction = null;
+        let pendingProduct = null;
+        let pendingSewaData = null;
         let currentSlide = 0;
         let slides = [];
         let slideInterval;
         let popupShown = false;
+        let checkInterval = null;
         let adminsList = [];
         let currentChatAdmin = null;
         
         localStorage.setItem("deviceId", currentDeviceId);
         
+        // ZAKI STORE API
+        const ZAKI_API_URL = 'https://qris.zakki.store/topup';
+        const ZAKI_CHECK_URL = 'https://qris.zakki.store/cektopup';
+        const ZAKI_TOKEN = '13db95d8e39ea2';
+        
         // ==================== LOAD ADMINS & RESELLERS ====================
         async function loadAdminsAndResellers() {
             const sidebarMenu = document.getElementById('sidebarMenu');
             if (!sidebarMenu) return;
-            while (sidebarMenu.children.length > 3) {
+            while (sidebarMenu.children.length > 4) {
                 sidebarMenu.removeChild(sidebarMenu.lastChild);
             }
             
@@ -1380,9 +1420,7 @@
             `).join('');
         }
         
-        // ==================== HANDLE BUY PRODUCT (REDIRECT KE HALAMAN TERPISAH) ====================
         function handleBuyProduct(productId, productName, productPrice, category, linkDownload) {
-            // Simpan data ke localStorage untuk diproses di halaman berikutnya
             const orderData = {
                 productId: productId,
                 productName: productName,
@@ -1396,10 +1434,8 @@
             localStorage.setItem('pendingOrder', JSON.stringify(orderData));
             
             if (category === 'sewa') {
-                // Redirect ke halaman form sewa
                 window.location.href = 'sewa-form.html';
             } else if (category === 'script') {
-                // Redirect ke halaman pembayaran dengan parameter
                 window.location.href = 'payment.html?type=script';
             }
         }
@@ -1559,10 +1595,8 @@
             if (currentUserData) updateUserDisplay();
         }
         
-        // Fallback payment modal (tidak dipakai, hanya untuk keperluan jika redirect gagal)
-        window.checkPaymentStatusFallback = function() {
-            showToast("Silakan gunakan halaman pembayaran yang terpisah.");
-        };
+        // Fallback payment modal
+        window.checkPaymentStatus = function() { showToast("Silakan gunakan halaman pembayaran terpisah."); };
         window.cancelOrder = function() { closePaymentModal(); };
         window.closePaymentModal = function() { document.getElementById('paymentModal').classList.remove('active'); };
         
