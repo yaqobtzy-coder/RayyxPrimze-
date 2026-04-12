@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Gacha | RayyxPrimze</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0a0a1a, #0f0f2a);
+            color: #ffffff;
+            min-height: 100vh;
+        }
+        
+        #bgVideo {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -2;
+            opacity: 0.4;
+            pointer-events: none;
+        }
+        
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(10,10,30,0.85), rgba(0,0,0,0.92));
+            z-index: -1;
+        }
+        
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .header {
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(12px);
+            border-radius: 30px;
+            padding: 16px 20px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(255,215,0,0.2);
+        }
+        
+        .header h1 {
+            font-size: 1.3rem;
+            background: linear-gradient(135deg, #FFD966, #FF8C00);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .back-btn {
+            background: rgba(255,255,255,0.1);
+            border: none;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 30px;
+            cursor: pointer;
+        }
+        
+        .logout-btn {
+            background: rgba(220,53,69,0.8);
+            border: none;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 30px;
+            cursor: pointer;
+        }
+        
+        .user-info {
+            font-size: 0.7rem;
+            background: rgba(0,0,0,0.5);
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+        
+        .koin-card {
+            background: linear-gradient(135deg, rgba(255,215,0,0.15), rgba(255,100,0,0.05));
+            border-radius: 30px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255,215,0,0.3);
+        }
+        
+        .koin-amount {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #ffd700;
+        }
+        
+        .koin-label {
+            font-size: 0.8rem;
+            opacity: 0.7;
+        }
+        
+        .daily-card {
+            background: rgba(0,0,0,0.4);
+            border-radius: 24px;
+            padding: 16px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .daily-btn {
+            background: linear-gradient(95deg, #28a745, #20c997);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 40px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            width: 100%;
+        }
+        
+        .daily-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .daily-info {
+            font-size: 0.7rem;
+            opacity: 0.7;
+            margin-top: 8px;
+        }
+        
+        .gacha-box {
+            background: rgba(0,0,0,0.5);
+            border-radius: 32px;
+            padding: 24px;
+            text-align: center;
+            margin-bottom: 20px;
+            border: 2px solid rgba(255,215,0,0.3);
+        }
+        
+        .gacha-button {
+            background: linear-gradient(135deg, #ffd700, #ff8c00);
+            border: none;
+            padding: 20px 40px;
+            border-radius: 60px;
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #1a1a2e;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.2s;
+        }
+        
+        .gacha-button:active {
+            transform: scale(0.95);
+        }
+        
+        .gacha-button:disabled {
+            opacity: 0.5;
+            transform: none;
+            cursor: not-allowed;
+        }
+        
+        .gacha-cost {
+            font-size: 0.8rem;
+            margin-top: 12px;
+            opacity: 0.7;
+        }
+        
+        .gacha-limit-info {
+            font-size: 0.7rem;
+            margin-top: 8px;
+            color: #ffaa00;
+        }
+        
+        .result-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 2000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+        
+        .result-overlay.show {
+            display: flex;
+        }
+        
+        .result-card {
+            background: linear-gradient(135deg, #1a1a3a, #0f0f2a);
+            border-radius: 48px;
+            padding: 40px;
+            text-align: center;
+            max-width: 350px;
+            width: 90%;
+            animation: bounce 0.5s ease;
+        }
+        
+        @keyframes bounce {
+            0% { transform: scale(0.3); opacity: 0; }
+            80% { transform: scale(1.05); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .result-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+        
+        .result-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+        
+        .result-desc {
+            font-size: 1rem;
+            opacity: 0.8;
+            margin-bottom: 20px;
+        }
+        
+        .result-close {
+            background: #ffd700;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 40px;
+            font-weight: bold;
+            color: #1a1a2e;
+            cursor: pointer;
+        }
+        
+        .prize-list {
+            background: rgba(0,0,0,0.3);
+            border-radius: 24px;
+            padding: 16px;
+        }
+        
+        .prize-list h3 {
+            text-align: center;
+            margin-bottom: 12px;
+            color: #ffd700;
+            font-size: 0.9rem;
+        }
+        
+        .prize-items {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            font-size: 0.7rem;
+        }
+        
+        .prize-item {
+            background: rgba(255,255,255,0.05);
+            padding: 6px;
+            border-radius: 12px;
+            text-align: center;
+        }
+        
+        .admin-badge {
+            background: #dc3545;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.6rem;
+            margin-left: 8px;
+        }
+        
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 9999;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+        
+        .loading-overlay.show {
+            display: flex;
+        }
+        
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(255,215,0,0.3);
+            border-top: 3px solid #FFD700;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            background: #1a1a2e;
+            padding: 12px;
+            border-radius: 40px;
+            text-align: center;
+            z-index: 2000;
+            border-left: 4px solid #ffd700;
+        }
+    </style>
+</head>
+<body>
+    <video id="bgVideo" autoplay loop muted playsinline>
+        <source src="https://files.catbox.moe/t8a5ig.mp4" type="video/mp4">
+    </video>
+    <div class="overlay"></div>
+    
+    <!-- AUTH SECTION -->
+    <div id="authSection" class="container" style="display: flex; align-items: center; justify-content: center;">
+        <div class="koin-card" style="width: 100%;">
+            <h2><i class="fas fa-gamepad"></i> GACHA SYSTEM</h2>
+            <p style="margin: 16px 0;">Login untuk mulai bermain</p>
+            <input type="text" id="loginUsername" placeholder="Username" style="width:100%; padding:12px; border-radius:30px; margin-bottom:10px; background:rgba(255,255,255,0.1); border:none; color:white;">
+            <input type="password" id="loginPassword" placeholder="Password" style="width:100%; padding:12px; border-radius:30px; margin-bottom:10px; background:rgba(255,255,255,0.1); border:none; color:white;">
+            <button onclick="handleLogin()" style="width:100%; padding:12px; background:#ffd700; border:none; border-radius:30px; font-weight:bold;">MASUK</button>
+            <p style="margin-top:12px; font-size:0.7rem;"><a href="index.html" style="color:#ffd700;">Kembali ke Store</a></p>
+        </div>
+    </div>
+    
+    <!-- MAIN APP -->
+    <div id="mainApp" style="display: none;">
+        <div class="container">
+            <div class="header">
+                <button class="back-btn" onclick="goBack()">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h1><i class="fas fa-dice-d6"></i> GACHA</h1>
+                <div style="display: flex; gap: 8px; align-items: center;">
+                    <div class="user-info" id="userInfo">Loading...</div>
+                    <button class="logout-btn" onclick="handleLogout()">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="koin-card">
+                <div class="koin-label"><i class="fas fa-coins"></i> Total Koin</div>
+                <div class="koin-amount" id="koinAmount">0</div>
+            </div>
+            
+            <div class="daily-card">
+                <h3><i class="fas fa-calendar-day"></i> Klaim Harian</h3>
+                <button class="daily-btn" id="dailyClaimBtn" onclick="claimDaily()">
+                    <i class="fas fa-gift"></i> KLAIM BONUS HARIAN
+                </button>
+                <div class="daily-info" id="dailyInfo">Bonus 20 Koin setiap hari!</div>
+            </div>
+            
+            <div class="gacha-box">
+                <h2><i class="fas fa-dice-d6"></i> GACHA</h2>
+                <p style="margin-bottom: 16px; font-size: 0.8rem;">Biaya 10 Koin per tarik</p>
+                <button class="gacha-button" id="gachaBtn" onclick="doGacha()">
+                    <i class="fas fa-play"></i> TARIK GACHA!
+                </button>
+                <div class="gacha-cost" id="gachaCost">Koin anda: <span id="koinForGacha">0</span></div>
+                <div class="gacha-limit-info" id="gachaLimitInfo">
+                    <i class="fas fa-info-circle"></i> <span id="limitText">Bisa tarik 1x per hari</span>
+                </div>
+            </div>
+            
+            <div class="prize-list">
+                <h3><i class="fas fa-trophy"></i> DAFTAR HADIAH</h3>
+                <div class="prize-items">
+                    <div class="prize-item">🎲 10 Koin</div>
+                    <div class="prize-item">🎲 20 Koin</div>
+                    <div class="prize-item">🎲 40 Koin</div>
+                    <div class="prize-item">🎲 80 Koin</div>
+                    <div class="prize-item">🎲 100 Koin</div>
+                    <div class="prize-item">🎲 200 Koin</div>
+                    <div class="prize-item">🤖 Sewa Bot 1 Hari</div>
+                    <div class="prize-item">🤖 Sewa Bot 3 Hari</div>
+                    <div class="prize-item">🤖 Sewa Bot 7 Hari</div>
+                    <div class="prize-item">💀 ZONK (Tidak dapat apa-apa)</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="resultOverlay" class="result-overlay">
+        <div class="result-card">
+            <div class="result-icon" id="resultIcon">🎲</div>
+            <div class="result-title" id="resultTitle">Selamat!</div>
+            <div class="result-desc" id="resultDesc">Anda mendapatkan hadiah!</div>
+            <button class="result-close" onclick="closeResult()">Tutup</button>
+        </div>
+    </div>
+    
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="spinner"></div>
+        <p style="margin-top: 20px;">Memproses...</p>
+    </div>
+    
+    <script>
+        // ==================== FIREBASE ====================
+        const firebaseConfig = {
+            apiKey: "AIzaSyC1mep1L2wQjbBN1CNaAZ7iGW2kemE-osU",
+            authDomain: "rayy-all-web.firebaseapp.com",
+            databaseURL: "https://rayy-all-web-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "rayy-all-web",
+            storageBucket: "rayy-all-web.firebasestorage.app",
+            messagingSenderId: "491699101144",
+            appId: "1:491699101144:web:339bb960e0f8fc2956a6ad"
+        };
+        
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+        
+        // ==================== VARIABLES ====================
+        let currentUser = null;
+        let currentUserId = null;
+        let deviceId = localStorage.getItem('gacha_deviceId') || 'device_' + Date.now() + '_' + Math.random().toString(36).substr(2, 10);
+        localStorage.setItem('gacha_deviceId', deviceId);
+        
+        // Hadiah & Probabilitas (untuk member biasa)
+        const prizes = [
+            { name: "10 Koin", type: "coin", value: 10, weight: 40 },
+            { name: "20 Koin", type: "coin", value: 20, weight: 15 },
+            { name: "40 Koin", type: "coin", value: 40, weight: 10 },
+            { name: "80 Koin", type: "coin", value: 80, weight: 5 },
+            { name: "100 Koin", type: "coin", value: 100, weight: 5 },
+            { name: "200 Koin", type: "coin", value: 200, weight: 5 },
+            { name: "Sewa Bot 1 Hari", type: "sewa", value: "1d", weight: 5 },
+            { name: "Sewa Bot 3 Hari", type: "sewa", value: "3d", weight: 3 },
+            { name: "Sewa Bot 7 Hari", type: "sewa", value: "7d", weight: 2 },
+            { name: "ZONK", type: "zonk", value: 0, weight: 10 }
+        ];
+        
+        // ADMIN: hadiah langsung sewabot
+        const adminPrizes = [
+            { name: "Sewa Bot 1 Hari", type: "sewa", value: "1d", weight: 1 },
+            { name: "Sewa Bot 3 Hari", type: "sewa", value: "3d", weight: 1 },
+            { name: "Sewa Bot 7 Hari", type: "sewa", value: "7d", weight: 1 }
+        ];
+        
+        let totalWeight = 0;
+        prizes.forEach(p => totalWeight += p.weight);
+        
+        let adminTotalWeight = 0;
+        adminPrizes.forEach(p => adminTotalWeight += p.weight);
+        
+        function getRandomPrize(isAdmin) {
+            if (isAdmin) {
+                let random = Math.random() * adminTotalWeight;
+                let accumulated = 0;
+                for (let prize of adminPrizes) {
+                    accumulated += prize.weight;
+                    if (random <= accumulated) {
+                        return { ...prize };
+                    }
+                }
+                return { ...adminPrizes[0] };
+            } else {
+                let random = Math.random() * totalWeight;
+                let accumulated = 0;
+                for (let prize of prizes) {
+                    accumulated += prize.weight;
+                    if (random <= accumulated) {
+                        return { ...prize };
+                    }
+                }
+                return prizes[0];
+            }
+        }
+        
+        // ==================== LOGIN ====================
+        async function handleLogin() {
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            
+            if (!username || !password) {
+                showToast("Isi username dan password!");
+                return;
+            }
+            
+            showLoading();
+            
+            const usersRef = database.ref('users');
+            const snapshot = await usersRef.orderByChild('username').equalTo(username).once('value');
+            
+            if (!snapshot.exists()) {
+                showToast("Username tidak ditemukan!");
+                hideLoading();
+                return;
+            }
+            
+            let userId = null, userData = null;
+            snapshot.forEach((child) => {
+                if (child.val().password === password) {
+                    userId = child.key;
+                    userData = child.val();
+                }
+            });
+            
+            if (!userId) {
+                showToast("Password salah!");
+                hideLoading();
+                return;
+            }
+            
+            if (userData.isBanned) {
+                showToast("Akun Anda telah diblokir!");
+                hideLoading();
+                return;
+            }
+            
+            currentUser = userData;
+            currentUserId = userId;
+            
+            localStorage.setItem('gacha_userId', userId);
+            localStorage.setItem('gacha_username', username);
+            
+            document.getElementById('authSection').style.display = 'none';
+            document.getElementById('mainApp').style.display = 'block';
+            
+            await loadUserData();
+            hideLoading();
+        }
+        
+        function checkExistingSession() {
+            const savedUserId = localStorage.getItem('gacha_userId');
+            if (savedUserId) {
+                database.ref(`users/${savedUserId}`).once('value').then(snapshot => {
+                    if (snapshot.exists() && !snapshot.val().isBanned) {
+                        currentUser = snapshot.val();
+                        currentUserId = savedUserId;
+                        document.getElementById('authSection').style.display = 'none';
+                        document.getElementById('mainApp').style.display = 'block';
+                        loadUserData();
+                    }
+                });
+            }
+        }
+        
+        // ==================== LOGOUT ====================
+        async function handleLogout() {
+            showLoading();
+            try {
+                if (currentUserId) {
+                    await database.ref(`users/${currentUserId}`).update({ deviceId: null });
+                }
+                localStorage.removeItem('gacha_userId');
+                localStorage.removeItem('gacha_username');
+                currentUser = null;
+                currentUserId = null;
+                
+                document.getElementById('mainApp').style.display = 'none';
+                document.getElementById('authSection').style.display = 'flex';
+                document.getElementById('loginUsername').value = '';
+                document.getElementById('loginPassword').value = '';
+                
+                showToast("Anda telah logout!");
+            } catch (error) {
+                console.error("Logout error:", error);
+            }
+            hideLoading();
+        }
+        
+        async function loadUserData() {
+            const snapshot = await database.ref(`users/${currentUserId}`).once('value');
+            if (snapshot.exists()) {
+                currentUser = snapshot.val();
+                updateUI();
+                await checkDailyClaimStatus();
+                await checkGachaLimit();
+            }
+        }
+        
+        function updateUI() {
+            const koin = currentUser.koin || 0;
+            document.getElementById('koinAmount').innerText = koin.toLocaleString();
+            document.getElementById('koinForGacha').innerText = koin;
+            
+            const isAdmin = currentUser.role === 'admin';
+            const roleText = isAdmin ? '👑 Admin' : (currentUser.role === 'premium' ? '💎 Premium' : '⭐ Member');
+            document.getElementById('userInfo').innerHTML = `<i class="fas fa-user"></i> ${currentUser.username} | ${roleText}`;
+            
+            if (isAdmin) {
+                const limitInfo = document.getElementById('gachaLimitInfo');
+                limitInfo.innerHTML = '<i class="fas fa-crown" style="color:#ffd700;"></i> <strong style="color:#ffd700;">Mode Admin: Unlimited Spin + Auto Sewabot!</strong>';
+            }
+        }
+        
+        function goBack() {
+            window.location.href = 'index.html';
+        }
+        
+        // ==================== SEND LOG TO FIREBASE FOR BOT NOTIFICATION ====================
+        async function sendGachaLog(prizeName) {
+            try {
+                await database.ref('gacha_logs').push({
+                    username: currentUser.username,
+                    prize: prizeName,
+                    timestamp: Date.now(),
+                    notifiedToBot: false
+                });
+                console.log('Gacha log sent:', prizeName);
+            } catch(e) {
+                console.error('Failed to send gacha log:', e);
+            }
+        }
+        
+        async function sendDailyClaimLog() {
+            try {
+                await database.ref('daily_claim_logs').push({
+                    username: currentUser.username,
+                    prize: "20 Koin",
+                    timestamp: Date.now(),
+                    notifiedToBot: false
+                });
+                console.log('Daily claim log sent');
+            } catch(e) {
+                console.error('Failed to send daily claim log:', e);
+            }
+        }
+        
+        // ==================== DAILY CLAIM ====================
+        async function checkDailyClaimStatus() {
+            const lastClaim = currentUser.lastDailyClaim;
+            const today = new Date().toDateString();
+            
+            const btn = document.getElementById('dailyClaimBtn');
+            const info = document.getElementById('dailyInfo');
+            
+            if (lastClaim === today) {
+                btn.disabled = true;
+                btn.style.opacity = '0.5';
+                info.innerHTML = '✅ Bonus sudah diklaim hari ini. Kembali besok!';
+            } else {
+                btn.disabled = false;
+                btn.style.opacity = '1';
+                info.innerHTML = '🎁 Klaim 20 Koin gratis sekarang!';
+            }
+        }
+        
+        async function claimDaily() {
+            if (!currentUser) return;
+            
+            const lastClaim = currentUser.lastDailyClaim;
+            const today = new Date().toDateString();
+            
+            if (lastClaim === today) {
+                showToast("Anda sudah klaim hari ini!");
+                return;
+            }
+            
+            showLoading();
+            
+            const newKoin = (currentUser.koin || 0) + 20;
+            await database.ref(`users/${currentUserId}`).update({
+                koin: newKoin,
+                lastDailyClaim: today
+            });
+            
+            currentUser.koin = newKoin;
+            currentUser.lastDailyClaim = today;
+            updateUI();
+            
+            await sendDailyClaimLog();
+            
+            hideLoading();
+            showResult('success', '🎁 KLAIM HARIAN', 'Anda mendapatkan 20 Koin!');
+            await checkDailyClaimStatus();
+        }
+        
+        // ==================== GACHA LIMIT ====================
+        async function checkGachaLimit() {
+            const isAdmin = currentUser.role === 'admin';
+            const lastGacha = currentUser.lastGachaDate;
+            const today = new Date().toDateString();
+            
+            const gachaBtn = document.getElementById('gachaBtn');
+            const limitText = document.getElementById('limitText');
+            
+            if (isAdmin) {
+                gachaBtn.disabled = false;
+                limitText.innerHTML = '👑 Admin: Unlimited spin (testing mode)';
+                return true;
+            }
+            
+            if (lastGacha === today) {
+                gachaBtn.disabled = true;
+                gachaBtn.style.opacity = '0.5';
+                limitText.innerHTML = '⚠️ Anda sudah gacha hari ini! Kembali besok.';
+                return false;
+            } else {
+                gachaBtn.disabled = false;
+                gachaBtn.style.opacity = '1';
+                limitText.innerHTML = '🎲 Bisa tarik 1x per hari (10 koin)';
+                return true;
+            }
+        }
+        
+        // ==================== GACHA ====================
+        async function doGacha() {
+            if (!currentUser) return;
+            
+            const isAdmin = currentUser.role === 'admin';
+            
+            if (!isAdmin) {
+                const lastGacha = currentUser.lastGachaDate;
+                const today = new Date().toDateString();
+                if (lastGacha === today) {
+                    showToast("Anda sudah gacha hari ini! Kembali besok.");
+                    return;
+                }
+            }
+            
+            const currentKoin = currentUser.koin || 0;
+            if (currentKoin < 10 && !isAdmin) {
+                showToast("Koin tidak cukup! Minimal 10 koin untuk gacha.");
+                return;
+            }
+            
+            showLoading();
+            
+            let newKoin = currentKoin;
+            if (!isAdmin) {
+                newKoin = currentKoin - 10;
+                await database.ref(`users/${currentUserId}`).update({ koin: newKoin });
+                currentUser.koin = newKoin;
+            }
+            
+            const today = new Date().toDateString();
+            if (!isAdmin) {
+                await database.ref(`users/${currentUserId}`).update({ lastGachaDate: today });
+                currentUser.lastGachaDate = today;
+            }
+            
+            updateUI();
+            
+            const prize = getRandomPrize(isAdmin);
+            
+            let resultMessage = '';
+            let resultIcon = '🎲';
+            let resultTitle = '';
+            let needRedirect = false;
+            let redirectUrl = '';
+            
+            if (prize.type === 'coin') {
+                const bonusKoin = prize.value;
+                const finalKoin = newKoin + bonusKoin;
+                await database.ref(`users/${currentUserId}`).update({ koin: finalKoin });
+                currentUser.koin = finalKoin;
+                updateUI();
+                resultTitle = '🎉 SELAMAT!';
+                resultMessage = `Anda mendapatkan ${prize.name}!`;
+                resultIcon = '💰';
+                
+                await sendGachaLog(prize.name);
+                
+            } else if (prize.type === 'sewa') {
+                resultTitle = '🎉 SELAMAT!';
+                resultMessage = `Anda mendapatkan ${prize.name}!\nSilakan isi form untuk klaim hadiah.`;
+                resultIcon = '🤖';
+                
+                await sendGachaLog(prize.name);
+                
+                const gachaReward = {
+                    type: 'sewa',
+                    productName: prize.name,
+                    duration: prize.value,
+                    userId: currentUserId,
+                    username: currentUser.username,
+                    timestamp: Date.now()
+                };
+                localStorage.setItem('gachaReward', JSON.stringify(gachaReward));
+                needRedirect = true;
+                redirectUrl = 'sewa-form-gratis.html';
+                
+            } else {
+                resultTitle = '💀 ZONK!';
+                resultMessage = 'Sayang sekali, Anda tidak mendapatkan apa-apa.\nCoba lagi besok!';
+                resultIcon = '💀';
+                
+                await sendGachaLog('ZONK');
+            }
+            
+            hideLoading();
+            showResult(prize.type, resultTitle, resultMessage, resultIcon);
+            
+            if (needRedirect) {
+                setTimeout(() => {
+                    window.location.href = redirectUrl;
+                }, 2500);
+            } else {
+                await checkGachaLimit();
+            }
+        }
+        
+        // ==================== UI HELPERS ====================
+        function showLoading() {
+            document.getElementById('loadingOverlay').classList.add('show');
+        }
+        
+        function hideLoading() {
+            document.getElementById('loadingOverlay').classList.remove('show');
+        }
+        
+        function showResult(type, title, message, icon = '🎲') {
+            const overlay = document.getElementById('resultOverlay');
+            document.getElementById('resultIcon').innerHTML = icon;
+            document.getElementById('resultTitle').innerHTML = title;
+            document.getElementById('resultDesc').innerHTML = message;
+            overlay.classList.add('show');
+        }
+        
+        function closeResult() {
+            document.getElementById('resultOverlay').classList.remove('show');
+        }
+        
+        function showToast(msg) {
+            let existing = document.querySelector('.toast');
+            if (existing) existing.remove();
+            let toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.innerHTML = msg;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+        
+        // ==================== INIT ====================
+        checkExistingSession();
+        
+        document.getElementById('loginPassword').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') handleLogin();
+        });
+    </script>
+</body>
+</html>

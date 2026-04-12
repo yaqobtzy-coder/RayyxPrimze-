@@ -38,7 +38,6 @@
             z-index: -1;
         }
         
-        /* MAINTENANCE MODE */
         .maintenance-container {
             display: flex;
             justify-content: center;
@@ -224,7 +223,6 @@
         }
         .dot.active { background: #ffd700; }
         
-        /* POPUP IKLAN */
         .popup-overlay {
             position: fixed;
             top: 0;
@@ -322,7 +320,6 @@
             to { transform: translateY(0); opacity: 1; }
         }
         
-        /* SIDEBAR */
         .sidebar {
             position: fixed;
             left: -280px;
@@ -391,7 +388,6 @@
             backdrop-filter: blur(5px);
         }
         
-        /* KATEGORI & PRODUK - GRID 2 KOLOM */
         .kategori-tabs {
             display: flex;
             gap: 10px;
@@ -414,7 +410,6 @@
             color: #1a1a2e;
         }
         
-        /* GRID 2 KOLOM */
         .products-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -495,7 +490,6 @@
             font-size: 0.75rem;
         }
         
-        /* MODAL */
         .modal {
             position: fixed;
             top: 0;
@@ -544,7 +538,6 @@
             flex: 1;
         }
         
-        /* CHAT ROOM */
         .chat-room-container, .chat-admin-container {
             background: rgba(0,0,0,0.55);
             backdrop-filter: blur(12px);
@@ -637,7 +630,6 @@
             color: #1a1a2e;
         }
         
-        /* QUICK MENU */
         .quick-menu {
             display: flex;
             justify-content: space-around;
@@ -669,7 +661,6 @@
         .page { display: none; }
         .page.active { display: block; }
         
-        /* PROFILE */
         .profile-card {
             background: rgba(0,0,0,0.55);
             backdrop-filter: blur(12px);
@@ -710,7 +701,6 @@
             cursor: pointer;
         }
         
-        /* TOAST & LOADING */
         .toast {
             position: fixed;
             bottom: 90px;
@@ -785,7 +775,6 @@
             margin-bottom: 10px;
         }
         
-        /* NOTIFICATION BELL */
         .notification-bell {
             position: relative;
             cursor: pointer;
@@ -805,7 +794,6 @@
             justify-content: center;
         }
         
-        /* HOT BADGE */
         .hot-badge {
             position: absolute;
             top: -5px;
@@ -822,7 +810,6 @@
             position: relative;
         }
         
-        /* Tools Zone Button */
         .tools-link {
             margin-top: 20px;
             padding-top: 15px;
@@ -843,7 +830,6 @@
     </video>
     <div class="overlay"></div>
     
-    <!-- MAINTENANCE MODE -->
     <div id="maintenanceMode" style="display: none;">
         <div class="maintenance-container">
             <div class="maintenance-card">
@@ -857,7 +843,6 @@
     </div>
     
     <div id="normalApp">
-        <!-- POPUP IKLAN -->
         <div id="popupOverlay" class="popup-overlay">
             <div class="popup-card">
                 <div class="popup-close" onclick="closePopup()">✕</div>
@@ -868,7 +853,6 @@
             </div>
         </div>
         
-        <!-- SIDEBAR -->
         <div class="sidebar-overlay" id="sidebarOverlay"></div>
         <div class="sidebar" id="sidebar">
             <div class="sidebar-header">
@@ -887,7 +871,6 @@
             <i class="fas fa-bars"></i>
         </div>
         
-        <!-- AUTH SECTION -->
         <div id="authSection" class="auth-container">
             <div class="card">
                 <div class="logo">
@@ -919,7 +902,6 @@
             </div>
         </div>
         
-        <!-- MAIN APP -->
         <div id="mainApp" style="display: none;">
             <div class="container" id="mainContent"></div>
         </div>
@@ -928,7 +910,6 @@
             <i class="fas fa-user-shield"></i> ADMIN
         </div>
         
-        <!-- MODALS -->
         <div id="paymentModal" class="modal">
             <div class="modal-content">
                 <h3 style="text-align:center;"><i class="fas fa-qrcode"></i> Pembayaran QRIS</h3>
@@ -964,7 +945,6 @@
     </div>
     
     <script>
-        // ==================== FIREBASE CONFIG ====================
         const firebaseConfig = {
             apiKey: "AIzaSyC1mep1L2wQjbBN1CNaAZ7iGW2kemE-osU",
             authDomain: "rayy-all-web.firebaseapp.com",
@@ -978,7 +958,6 @@
         firebase.initializeApp(firebaseConfig);
         const database = firebase.database();
         
-        // ==================== MAINTENANCE CHECK ====================
         let maintenanceActive = false;
         
         function checkMaintenance() {
@@ -1029,7 +1008,6 @@
             });
         }
         
-        // ==================== TELEGRAM BOT ====================
         const TELEGRAM_BOT_TOKEN = '8352764997:AAEP5JE2llOvuoNFoJvDlATOl2Mrzo4VZ-M';
         const TELEGRAM_CHAT_ID = '7966336512';
         async function sendToTelegram(message) {
@@ -1041,7 +1019,6 @@
             } catch (error) { console.error('Telegram error:', error); }
         }
         
-        // ==================== NOTIFICATION ====================
         let notificationsEnabled = localStorage.getItem("notifications") === "true";
         
         function toggleNotifications() {
@@ -1067,7 +1044,6 @@
             }
         }
         
-        // ==================== VARIABLES ====================
         let currentUserId = localStorage.getItem("currentUserId");
         let currentUsername = localStorage.getItem("currentUsername");
         let currentUserData = null;
@@ -1086,12 +1062,10 @@
         
         localStorage.setItem("deviceId", currentDeviceId);
         
-        // ZAKI STORE API
         const ZAKI_API_URL = 'https://qris.zakki.store/topup';
         const ZAKI_CHECK_URL = 'https://qris.zakki.store/cektopup';
         const ZAKI_TOKEN = '13db95d8e39ea2';
         
-        // ==================== LOAD ADMINS & RESELLERS ====================
         async function loadAdminsAndResellers() {
             const sidebarMenu = document.getElementById('sidebarMenu');
             if (!sidebarMenu) return;
@@ -1124,7 +1098,6 @@
             });
         }
         
-        // ==================== OPEN CHAT WITH ADMIN ====================
         window.openChatWithAdmin = function(adminUsername) {
             closeSidebar();
             currentChatAdmin = adminUsername;
@@ -1177,7 +1150,6 @@
             input.value = '';
         };
         
-        // ==================== NOTIFIKASI POPUP ====================
         function showNotificationPopup(title, message, type = 'info') {
             const existing = document.querySelector('.notification-popup');
             if (existing) existing.remove();
@@ -1189,7 +1161,6 @@
             showBrowserNotification(title, message);
         }
         
-        // ==================== SIDEBAR ====================
         function toggleSidebar() {
             document.getElementById('sidebar').classList.toggle('open');
             document.getElementById('sidebarOverlay').classList.toggle('open');
@@ -1208,7 +1179,6 @@
             closeSidebar();
         }
         
-        // ==================== LIVE CHAT ROOM ====================
         function loadChatRoom() {
             database.ref('chat_room').orderByChild('timestamp').limitToLast(100).on('child_added', (snapshot) => {
                 const msg = snapshot.val();
@@ -1232,7 +1202,6 @@
             input.value = '';
         }
         
-        // ==================== RIWAYAT TRANSAKSI ====================
         async function loadHistory() {
             const historyRef = database.ref(`transactions/${currentUserId}`);
             const snapshot = await historyRef.once('value');
@@ -1244,7 +1213,6 @@
             container.innerHTML = historyArray.map(trans => `<div class="history-item"><div><strong>${escapeHtml(trans.productName)}</strong></div><div>Rp ${trans.amount?.toLocaleString() || 0}</div><div class="history-id">ID Transaksi: ${trans.transactionId}</div><div><small>${new Date(trans.timestamp).toLocaleString()}</small></div><div><span style="background:#28a745; padding:2px 8px; border-radius:12px; font-size:0.7rem;">${trans.status || 'success'}</span></div></div>`).join('');
         }
         
-        // ==================== POPUP IKLAN ====================
         function loadPopupSettings() {
             database.ref('settings/popup').on('value', (snapshot) => {
                 const popup = snapshot.val();
@@ -1260,7 +1228,6 @@
         function closePopup() { document.getElementById('popupOverlay').classList.remove('active'); }
         function openChannelFromPopup() { window.open(window.popupLink || 'https://whatsapp.com/channel/...', '_blank'); closePopup(); }
         
-        // ==================== BACKGROUND KECERAHAN ====================
         function loadBrightness() {
             database.ref('settings/brightness').on('value', (snapshot) => {
                 const brightness = snapshot.val();
@@ -1268,7 +1235,6 @@
             });
         }
         
-        // ==================== THUMBNAIL SLIDER ====================
         function loadSlides() {
             database.ref('settings/slides').on('value', (snapshot) => {
                 const data = snapshot.val();
@@ -1291,7 +1257,6 @@
         function goToSlide(index) { currentSlide = index; updateSlidePosition(); }
         function updateSlidePosition() { const slider = document.getElementById('slider'); if (slider) slider.style.transform = `translateX(-${currentSlide * 100}%)`; document.querySelectorAll('.dot').forEach((dot, i) => dot.classList.toggle('active', i === currentSlide)); }
         
-        // ==================== AUTH ====================
         function showError(msg) { const errorDiv = document.getElementById('errorMsg'); if(errorDiv){ errorDiv.innerHTML = `<i class="fas fa-exclamation-triangle"></i> ${msg}`; errorDiv.classList.add('show'); } }
         function hideError() { const errorDiv = document.getElementById('errorMsg'); if(errorDiv) errorDiv.classList.remove('show'); }
         function showLoading() { document.getElementById('loadingOverlay').classList.add('show'); }
@@ -1347,9 +1312,8 @@
             localStorage.removeItem("currentUserId"); localStorage.removeItem("currentUsername");
             location.reload();
         }
-        function goToAdmin() { window.open('admin.html', '_blank'); }
+        function goToAdmin() { window.open('control.html', '_blank'); }
         
-        // ==================== USER DATA ====================
         async function loadUserData() {
             const userRef = database.ref(`users/${currentUserId}`);
             const snapshot = await userRef.once('value');
@@ -1392,7 +1356,6 @@
             }
         }
         
-        // ==================== PRODUCTS (GRID 2 KOLOM) ====================
         function renderProducts(products) {
             const grid = document.getElementById("productsGrid");
             if (!grid) return;
@@ -1448,7 +1411,6 @@
             });
         }
         
-        // ==================== NAVIGATION ====================
         function initNavigation() {
             document.querySelectorAll('.quick-item').forEach(item => {
                 item.addEventListener('click', () => {
@@ -1458,6 +1420,7 @@
                     document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
                     document.getElementById(`${page}Page`).classList.add('active');
                     if (page === 'chatroom') loadChatRoom();
+                    if (page === 'gacha') window.location.href = 'gacha.html';
                 });
             });
         }
@@ -1538,6 +1501,23 @@
                     <div class="products-grid" id="productsGrid"></div>
                 </div>
                 
+                <div id="gachaPage" class="page">
+                    <div class="profile-card">
+                        <h3><i class="fas fa-dice-d6"></i> GACHA SYSTEM</h3>
+                        <p style="margin: 16px 0; text-align: center;">
+                            <i class="fas fa-coins" style="color:#ffd700;"></i> 
+                            Koin kamu: <span id="gachaKoin">0</span>
+                        </p>
+                        <button class="btn-submit" onclick="window.location.href='gacha.html'" style="margin-top: 10px;">
+                            <i class="fas fa-play"></i> BUKA GACHA
+                        </button>
+                        <p style="margin-top: 16px; font-size: 0.7rem; text-align: center;">
+                            🎲 Tarik Gacha 10 Koin (1x per hari)<br>
+                            🎁 Hadiah: Koin 10-200, Sewa Bot Gratis 1-7 Hari
+                        </p>
+                    </div>
+                </div>
+                
                 <div id="chatroomPage" class="page">
                     <div class="chat-room-container">
                         <div class="chat-room-header"><i class="fas fa-comments"></i> Live Chat Room</div>
@@ -1581,6 +1561,7 @@
                 
                 <div class="quick-menu">
                     <div class="quick-item active" data-page="store"><i class="fas fa-store"></i><span>STORE</span></div>
+                    <div class="quick-item" data-page="gacha"><i class="fas fa-dice-d6"></i><span>GACHA</span></div>
                     <div class="quick-item" data-page="chatroom"><i class="fas fa-comments"></i><span>LIVE CHAT</span></div>
                     <div class="quick-item" data-page="profile"><i class="fas fa-user"></i><span>PROFIL</span></div>
                 </div>
@@ -1595,12 +1576,10 @@
             if (currentUserData) updateUserDisplay();
         }
         
-        // Fallback payment modal
         window.checkPaymentStatus = function() { showToast("Silakan gunakan halaman pembayaran terpisah."); };
         window.cancelOrder = function() { closePaymentModal(); };
         window.closePaymentModal = function() { document.getElementById('paymentModal').classList.remove('active'); };
         
-        // ==================== CHECK SESSION ====================
         async function checkSession() {
             if (currentUserId) {
                 const valid = await loadUserData();

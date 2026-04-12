@@ -742,6 +742,81 @@
             0% { transform: rotate(0deg); }
             100% { transform: rotate(360deg); }
         }
+        
+        /* Maintenance Mode */
+        .maintenance-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .maintenance-card {
+            background: rgba(15, 15, 35, 0.85);
+            backdrop-filter: blur(15px);
+            border-radius: 48px;
+            padding: 40px 32px;
+            border: 1px solid rgba(255, 215, 0, 0.25);
+            max-width: 450px;
+            width: 100%;
+        }
+        
+        .maintenance-card i {
+            font-size: 4rem;
+            color: #ffd700;
+            margin-bottom: 20px;
+        }
+        
+        .maintenance-card h1 {
+            font-size: 1.8rem;
+            margin-bottom: 16px;
+        }
+        
+        /* Premium Warning */
+        .warning-premium {
+            background: rgba(255,68,68,0.3);
+            border-left: 4px solid #ff4444;
+            padding: 20px;
+            border-radius: 20px;
+            text-align: center;
+            margin: 20px;
+        }
+        
+        .warning-premium i {
+            font-size: 3rem;
+            color: #ff4444;
+            margin-bottom: 10px;
+        }
+        
+        /* Role Badge */
+        .role-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.6rem;
+            font-weight: bold;
+        }
+        
+        .role-badge.member { background: #28a745; }
+        .role-badge.premium { background: #ffd700; color: #1a1a2e; }
+        .role-badge.admin { background: #dc3545; }
+        .role-badge.reseller { background: #9C27B0; }
+        
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 90px;
+            left: 20px;
+            right: 20px;
+            background: #1a1a2e;
+            padding: 12px;
+            border-radius: 40px;
+            text-align: center;
+            z-index: 2000;
+            border-left: 4px solid #ffd700;
+        }
     </style>
 </head>
 <body>
@@ -750,96 +825,125 @@
     </video>
     <div class="overlay"></div>
     
-    <!-- LOGIN SECTION -->
-    <div id="loginSection" class="login-container">
-        <div class="login-card">
-            <h1><i class="fas fa-terminal"></i> Tools Zone</h1>
-            <p style="margin: 16px 0;">Login dengan akun web store Anda</p>
-            <div id="loginError" class="error-msg"></div>
-            <input type="text" id="loginUsername" placeholder="Username">
-            <input type="password" id="loginPassword" placeholder="Password">
-            <button onclick="handleLogin()">MASUK</button>
-            <p style="margin-top: 16px; font-size: 0.7rem; opacity: 0.6;">
-                <i class="fas fa-shield-alt"></i> Gunakan akun yang sama dengan web store
-            </p>
-        </div>
-    </div>
-    
-    <!-- MAIN APP -->
-    <div id="mainApp" style="display: none;">
-        <div class="container">
-            <div class="header">
-                <button class="back-btn" onclick="window.location.href='index.html'">
-                    <i class="fas fa-arrow-left"></i>
-                </button>
-                <div class="header-title">
-                    <h1><i class="fas fa-terminal"></i> Tools Zone</h1>
-                </div>
-                <div style="flex:1;"></div>
-                <button id="music-toggle-btn" class="music-toggle-btn">
-                    <i class="fas fa-music"></i>
-                </button>
-                <div class="user-info" id="userInfo">Loading...</div>
-                <button class="logout-btn" onclick="handleLogout()">
-                    <i class="fas fa-sign-out-alt"></i>
-                </button>
-            </div>
-            
-            <div class="chat-messages" id="chatMessages"></div>
-            
-            <div class="input-area">
-                <i class="fas fa-terminal" style="color:#ffd700;"></i>
-                <input type="text" id="commandInput" placeholder="Ketik perintah... Contoh: .menu atau .search r_itsmyinitials" autocomplete="off">
-                <button onclick="sendCommand()"><i class="fas fa-paper-plane"></i></button>
+    <!-- MAINTENANCE MODE -->
+    <div id="maintenanceMode" style="display: none;">
+        <div class="maintenance-container">
+            <div class="maintenance-card">
+                <i class="fas fa-tools"></i>
+                <h1>Tools Zone Maintenance</h1>
+                <p id="maintenanceMessage">Tools Zone sedang dalam perbaikan. Mohon kembali lagi nanti.</p>
+                <p id="maintenanceTimer"></p>
+                <small>Terima kasih atas pengertiannya 🙏</small>
             </div>
         </div>
     </div>
     
-    <!-- MUSIC MODAL -->
-    <div id="music-modal" class="music-modal">
-        <div class="music-modal-content">
-            <div class="music-modal-header">
-                <h3><i class="fas fa-music"></i> Music Player</h3>
-                <button id="close-music-modal" class="close-music-modal-btn"><i class="fas fa-times"></i></button>
+    <div id="normalApp">
+        <!-- LOGIN SECTION -->
+        <div id="loginSection" class="login-container">
+            <div class="login-card">
+                <h1><i class="fas fa-terminal"></i> Tools Zone</h1>
+                <p style="margin: 16px 0;">Login dengan akun web store Anda</p>
+                <div id="loginError" class="error-msg"></div>
+                <input type="text" id="loginUsername" placeholder="Username">
+                <input type="password" id="loginPassword" placeholder="Password">
+                <button onclick="handleLogin()">MASUK</button>
+                <p style="margin-top: 16px; font-size: 0.7rem; opacity: 0.6;">
+                    <i class="fas fa-shield-alt"></i> Gunakan akun yang sama dengan web store
+                </p>
             </div>
-            <div class="music-modal-body">
-                <div class="music-search-bar">
-                    <input type="text" id="music-search-input" placeholder="Cari lagu...">
-                    <button id="music-search-btn"><i class="fas fa-search"></i> Cari</button>
+        </div>
+        
+        <!-- PREMIUM WARNING -->
+        <div id="premiumWarning" style="display: none;">
+            <div class="warning-premium">
+                <i class="fas fa-exclamation-triangle"></i>
+                <h3>Perhatian!</h3>
+                <p>Role akun anda tidak memenuhi syarat</p>
+                <p>Minimal role untuk akses Tools Zone adalah <strong>PREMIUM</strong></p>
+                <p>Role anda: <span id="warningUserRole">MEMBER</span></p>
+                <p style="margin-top: 16px;">Silahkan kembali ke <a href="index.html" style="color: #ffd700;">web store</a> dan beli premium dengan cara chat admin/owner via web atau WhatsApp</p>
+                <p>Terima kasih 🙏</p>
+                <button onclick="goToWebStore()" class="btn-download" style="margin-top: 16px; background:#ffd700; color:#1a1a2e;">Kembali ke Store</button>
+            </div>
+        </div>
+        
+        <!-- MAIN APP -->
+        <div id="mainApp" style="display: none;">
+            <div class="container">
+                <div class="header">
+                    <button class="back-btn" onclick="goToWebStore()">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <div class="header-title">
+                        <h1><i class="fas fa-terminal"></i> Tools Zone</h1>
+                    </div>
+                    <div style="flex:1;"></div>
+                    <button id="music-toggle-btn" class="music-toggle-btn">
+                        <i class="fas fa-music"></i>
+                    </button>
+                    <div class="user-info" id="userInfo">Loading...</div>
+                    <button class="logout-btn" onclick="handleLogout()">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
                 </div>
-                <div id="music-player-container" class="music-player-container">
-                    <div class="music-placeholder">
-                        <i class="fas fa-headphones"></i>
-                        <p>Cari lagu untuk mulai mendengarkan</p>
+                
+                <div class="chat-messages" id="chatMessages"></div>
+                
+                <div class="input-area">
+                    <i class="fas fa-terminal" style="color:#ffd700;"></i>
+                    <input type="text" id="commandInput" placeholder="Ketik perintah... Contoh: .menu atau .search r_itsmyinitials" autocomplete="off">
+                    <button onclick="sendCommand()"><i class="fas fa-paper-plane"></i></button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- MUSIC MODAL -->
+        <div id="music-modal" class="music-modal">
+            <div class="music-modal-content">
+                <div class="music-modal-header">
+                    <h3><i class="fas fa-music"></i> Music Player</h3>
+                    <button id="close-music-modal" class="close-music-modal-btn"><i class="fas fa-times"></i></button>
+                </div>
+                <div class="music-modal-body">
+                    <div class="music-search-bar">
+                        <input type="text" id="music-search-input" placeholder="Cari lagu...">
+                        <button id="music-search-btn"><i class="fas fa-search"></i> Cari</button>
+                    </div>
+                    <div id="music-player-container" class="music-player-container">
+                        <div class="music-placeholder">
+                            <i class="fas fa-headphones"></i>
+                            <p>Cari lagu untuk mulai mendengarkan</p>
+                        </div>
+                    </div>
+                    <div id="music-results-list" class="music-results-list"></div>
+                    <div class="music-note" style="margin-top: 12px; font-size: 0.7rem; opacity: 0.6;">
+                        <i class="fas fa-info-circle"></i> Lagu akan tetap muter di latar belakang meskipun modal ditutup.
                     </div>
                 </div>
-                <div id="music-results-list" class="music-results-list"></div>
-                <div class="music-note" style="margin-top: 12px; font-size: 0.7rem; opacity: 0.6;">
-                    <i class="fas fa-info-circle"></i> Lagu akan tetap muter di latar belakang meskipun modal ditutup.
-                </div>
             </div>
         </div>
-    </div>
-    
-    <!-- FLOATING MUSIC PLAYER -->
-    <div id="floating-music-player" class="floating-music-player">
-        <div class="floating-player-content">
-            <div class="floating-player-info">
-                <img id="floating-thumb" src="https://via.placeholder.com/40" alt="Thumb">
-                <div class="floating-player-details">
-                    <div id="floating-title">-</div>
-                    <div id="floating-artist">-</div>
+        
+        <!-- FLOATING MUSIC PLAYER -->
+        <div id="floating-music-player" class="floating-music-player">
+            <div class="floating-player-content">
+                <div class="floating-player-info">
+                    <img id="floating-thumb" src="https://via.placeholder.com/40" alt="Thumb">
+                    <div class="floating-player-details">
+                        <div id="floating-title">-</div>
+                        <div id="floating-artist">-</div>
+                    </div>
                 </div>
-            </div>
-            <div class="floating-player-controls">
-                <button id="floating-playpause" class="floating-btn"><i class="fas fa-play"></i></button>
-                <button id="floating-stop" class="floating-btn"><i class="fas fa-stop"></i></button>
-                <button id="floating-close" class="floating-btn"><i class="fas fa-times"></i></button>
-            </div>
-            <div class="floating-volume">
-                <i class="fas fa-volume-down"></i>
-                <input type="range" id="floating-volume" min="0" max="100" value="50">
-                <i class="fas fa-volume-up"></i>
+                <div class="floating-player-controls">
+                    <button id="floating-playpause" class="floating-btn"><i class="fas fa-play"></i></button>
+                    <button id="floating-stop" class="floating-btn"><i class="fas fa-stop"></i></button>
+                    <button id="floating-close" class="floating-btn"><i class="fas fa-times"></i></button>
+                </div>
+                <div class="floating-volume">
+                    <i class="fas fa-volume-down"></i>
+                    <input type="range" id="floating-volume" min="0" max="100" value="50">
+                    <i class="fas fa-volume-up"></i>
+                </div>
             </div>
         </div>
     </div>
@@ -916,12 +1020,72 @@
             }
         ];
         
+        // ==================== MAINTENANCE CHECK ====================
+        let maintenanceActive = false;
+        let maintenanceTimerInterval = null;
+        
+        function checkToolsMaintenance() {
+            database.ref('settings/maintenance/tools').on('value', (snapshot) => {
+                const data = snapshot.val();
+                console.log("Maintenance data:", data);
+                
+                if (data && data.active === true) {
+                    const endTime = data.endTime ? new Date(data.endTime) : null;
+                    const now = new Date();
+                    
+                    if (endTime && endTime > now) {
+                        maintenanceActive = true;
+                        document.getElementById('maintenanceMode').style.display = 'flex';
+                        document.getElementById('normalApp').style.display = 'none';
+                        document.getElementById('maintenanceMessage').innerText = data.message || 'Tools Zone sedang dalam perbaikan.';
+                        
+                        if (maintenanceTimerInterval) clearInterval(maintenanceTimerInterval);
+                        maintenanceTimerInterval = setInterval(() => {
+                            const currentNow = new Date();
+                            const diff = endTime - currentNow;
+                            if (diff <= 0) {
+                                clearInterval(maintenanceTimerInterval);
+                                location.reload();
+                            } else {
+                                const hours = Math.floor(diff / (1000 * 60 * 60));
+                                const minutes = Math.floor((diff % (3600000)) / 60000);
+                                const seconds = Math.floor((diff % 60000) / 1000);
+                                document.getElementById('maintenanceTimer').innerHTML = `⏰ Selesai dalam: ${hours}h ${minutes}m ${seconds}s`;
+                            }
+                        }, 1000);
+                    } else if (data.active === true && (!data.endTime || endTime <= now)) {
+                        maintenanceActive = true;
+                        document.getElementById('maintenanceMode').style.display = 'flex';
+                        document.getElementById('normalApp').style.display = 'none';
+                        document.getElementById('maintenanceMessage').innerText = data.message || 'Tools Zone sedang dalam perbaikan.';
+                        document.getElementById('maintenanceTimer').innerHTML = '';
+                    } else {
+                        maintenanceActive = false;
+                        document.getElementById('maintenanceMode').style.display = 'none';
+                        document.getElementById('normalApp').style.display = 'block';
+                        if (currentUserId && currentUser) {
+                            checkPremiumAccess();
+                        }
+                    }
+                } else {
+                    maintenanceActive = false;
+                    document.getElementById('maintenanceMode').style.display = 'none';
+                    document.getElementById('normalApp').style.display = 'block';
+                    if (currentUserId && currentUser) {
+                        checkPremiumAccess();
+                    }
+                }
+            });
+        }
+        
+        function goToWebStore() {
+            window.location.href = 'index.html';
+        }
+        
         // ==================== MUSIC PLAYER FUNCTIONS ====================
         
-        // Search Music API (FreeAPI + Fallback)
         async function searchMusicAPI(query) {
             try {
-                // API 1: FreeAPI
                 const res = await fetch(`https://api.freeapi.app/api/v1/public/youtube/videos?q=${encodeURIComponent(query)}&limit=5`);
                 const data = await res.json();
                 
@@ -938,7 +1102,6 @@
                     };
                 }
                 
-                // API 2: Fallback FAA
                 const fallbackRes = await fetch(`https://api-faa.my.id/faa/ytplay?query=${encodeURIComponent(query)}`);
                 const fallbackData = await fallbackRes.json();
                 if (fallbackData.status && fallbackData.result) {
@@ -1026,7 +1189,7 @@
         async function searchAndPlayMusic() {
             const query = document.getElementById('music-search-input').value.trim();
             if (!query) { 
-                alert("Masukkan judul lagu!"); 
+                showToast("Masukkan judul lagu!"); 
                 return; 
             }
             
@@ -1151,10 +1314,9 @@
             localStorage.setItem('tools_userId', userId);
             
             document.getElementById('loginSection').style.display = 'none';
-            document.getElementById('mainApp').style.display = 'flex';
             
             await loadTotalUsers();
-            await showMainMenu();
+            checkPremiumAccess();
         }
         
         function checkExistingSession() {
@@ -1167,9 +1329,8 @@
                         currentUser = snapshot.val();
                         currentUserId = savedUserId;
                         document.getElementById('loginSection').style.display = 'none';
-                        document.getElementById('mainApp').style.display = 'block';
                         loadTotalUsers();
-                        showMainMenu();
+                        checkPremiumAccess();
                     } else {
                         localStorage.removeItem('tools_username');
                         localStorage.removeItem('tools_userId');
@@ -1185,8 +1346,28 @@
             currentUserId = null;
             document.getElementById('loginSection').style.display = 'flex';
             document.getElementById('mainApp').style.display = 'none';
+            document.getElementById('premiumWarning').style.display = 'none';
             document.getElementById('loginUsername').value = '';
             document.getElementById('loginPassword').value = '';
+        }
+        
+        // ==================== PREMIUM ACCESS CHECK ====================
+        function checkPremiumAccess() {
+            if (!currentUser) return false;
+            
+            const role = currentUser.role || 'member';
+            
+            if (role === 'premium' || role === 'admin') {
+                document.getElementById('premiumWarning').style.display = 'none';
+                document.getElementById('mainApp').style.display = 'flex';
+                showMainMenu();
+                return true;
+            } else {
+                document.getElementById('premiumWarning').style.display = 'block';
+                document.getElementById('mainApp').style.display = 'none';
+                document.getElementById('warningUserRole').innerText = role.toUpperCase();
+                return false;
+            }
         }
         
         // ==================== GET TOTAL USERS ====================
@@ -1204,7 +1385,8 @@
         function updateUserInfo() {
             const userInfo = document.getElementById('userInfo');
             if (userInfo && currentUser) {
-                userInfo.innerHTML = `<i class="fas fa-user"></i> ${currentUser.username}`;
+                const roleText = currentUser.role === 'admin' ? '👑 Admin' : (currentUser.role === 'premium' ? '💎 Premium' : '⭐ Member');
+                userInfo.innerHTML = `<i class="fas fa-user"></i> ${currentUser.username} | ${roleText}`;
             }
         }
         
@@ -1223,6 +1405,8 @@
         }
         
         async function showMainMenu() {
+            if (!currentUser) return;
+            
             const now = new Date();
             const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
             const greeting = getGreeting();
@@ -1418,9 +1602,18 @@
                 .catch(err => console.error('Download error:', err));
         }
         
+        function showToast(msg) {
+            let existing = document.querySelector(".toast");
+            if (existing) existing.remove();
+            let toast = document.createElement("div");
+            toast.className = "toast";
+            toast.innerHTML = msg;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+        
         // ==================== API HANDLERS ====================
         
-        // Search TikTok
         async function searchTikTok(query) {
             showTyping();
             try {
@@ -1447,7 +1640,6 @@
             }
         }
         
-        // AI Grok
         async function aiChat(pesan) {
             showTyping();
             try {
@@ -1466,7 +1658,6 @@
             }
         }
         
-        // Profile FF
         async function profileFF(nickname, guild, bg) {
             showTyping();
             try {
@@ -1482,7 +1673,6 @@
             }
         }
         
-        // Fake Dev
         async function fakeDev(text, imageUrl, verified) {
             showTyping();
             try {
@@ -1498,7 +1688,6 @@
             }
         }
         
-        // Brat Video
         async function bratVideo(text) {
             showTyping();
             try {
@@ -1514,7 +1703,6 @@
             }
         }
         
-        // Brat Image
         async function bratImage(text) {
             showTyping();
             try {
@@ -1530,7 +1718,6 @@
             }
         }
         
-        // Fake FF
         async function fakeFF(text, bg) {
             showTyping();
             try {
@@ -1546,7 +1733,6 @@
             }
         }
         
-        // Fake Group
         async function fakeGroup(imageUrl, name, members, desc, date) {
             showTyping();
             try {
@@ -1562,7 +1748,6 @@
             }
         }
         
-        // Fake Channel
         async function fakeChannel(imageUrl, name, followers, desc, date, reach, clean) {
             showTyping();
             try {
@@ -1578,7 +1763,6 @@
             }
         }
         
-        // Fake DANA
         async function fakeDana(text) {
             showTyping();
             try {
@@ -1594,7 +1778,6 @@
             }
         }
         
-        // Brat Generator
         async function bratGenerator(type, text) {
             showTyping();
             try {
@@ -1612,6 +1795,11 @@
         
         // ==================== COMMAND PARSER ====================
         async function sendCommand() {
+            if (!currentUser || (currentUser.role !== 'premium' && currentUser.role !== 'admin')) {
+                showToast("Akses ditolak! Hanya untuk premium.");
+                return;
+            }
+            
             const input = document.getElementById('commandInput');
             const command = input.value.trim();
             if (!command) return;
@@ -1623,25 +1811,21 @@
             const cmd = parts[0].toLowerCase();
             const args = parts.slice(1);
             
-            // .menu
             if (cmd === '.menu') {
                 await showMainMenu();
                 return;
             }
             
-            // .search <query> (TikTok)
             if (cmd === '.search' && args.length > 0) {
                 await searchTikTok(args.join(' '));
                 return;
             }
             
-            // .ai <pesan>
             if (cmd === '.ai' && args.length > 0) {
                 await aiChat(args.join(' '));
                 return;
             }
             
-            // .profileff
             if (cmd === '.profileff') {
                 const nickname = prompt('Masukkan nickname:');
                 if (!nickname) { addMessage('bot', '❌ Dibatalkan'); return; }
@@ -1652,7 +1836,6 @@
                 return;
             }
             
-            // .fakedev
             if (cmd === '.fakedev') {
                 const text = prompt('Masukkan nama developer:');
                 if (!text) { addMessage('bot', '❌ Dibatalkan'); return; }
@@ -1663,19 +1846,16 @@
                 return;
             }
             
-            // .bratvid
             if (cmd === '.bratvid' && args.length > 0) {
                 await bratVideo(args.join(' '));
                 return;
             }
             
-            // .brat
             if (cmd === '.brat' && args.length > 0) {
                 await bratImage(args.join(' '));
                 return;
             }
             
-            // .fakeff
             if (cmd === '.fakeff' && args.length > 0) {
                 const bg = args[args.length - 1];
                 const text = args.slice(0, -1).join(' ');
@@ -1683,7 +1863,6 @@
                 return;
             }
             
-            // .fakegroup
             if (cmd === '.fakegroup') {
                 const imageUrl = prompt('URL gambar profil grup:');
                 if (!imageUrl) { addMessage('bot', '❌ Dibatalkan'); return; }
@@ -1697,7 +1876,6 @@
                 return;
             }
             
-            // .fakechannel
             if (cmd === '.fakechannel') {
                 const imageUrl = prompt('URL gambar profil channel:');
                 if (!imageUrl) { addMessage('bot', '❌ Dibatalkan'); return; }
@@ -1713,13 +1891,11 @@
                 return;
             }
             
-            // .fakedana
             if (cmd === '.fakedana' && args.length > 0) {
                 await fakeDana(args.join(' '));
                 return;
             }
             
-            // Brat commands
             const bratCommands = ['.bratmenhera', '.bratanime', '.bratnezuko', '.bratpatrick', '.bratqiqi', '.bratruromiya', '.bratsquidward', '.bratbahlil', '.bratchika', '.bratgura'];
             if (bratCommands.includes(cmd) && args.length > 0) {
                 await bratGenerator(cmd.substring(1), args.join(' '));
@@ -1739,7 +1915,6 @@
                 };
             }
             
-            // Floating player buttons
             const playPauseBtn = document.getElementById('floating-playpause');
             const stopBtn = document.getElementById('floating-stop');
             const closeBtn = document.getElementById('floating-close');
@@ -1757,7 +1932,6 @@
                 volumeSlider.oninput = (e) => { if (currentAudio) currentAudio.volume = e.target.value / 100; };
             }
             
-            // Modal close button
             const closeModal = document.getElementById('close-music-modal');
             if (closeModal) {
                 closeModal.onclick = () => {
@@ -1765,13 +1939,11 @@
                 };
             }
             
-            // Search button
             const searchBtn = document.getElementById('music-search-btn');
             if (searchBtn) {
                 searchBtn.onclick = searchAndPlayMusic;
             }
             
-            // Enter key
             const searchInput = document.getElementById('music-search-input');
             if (searchInput) {
                 searchInput.addEventListener('keypress', function(e) {
@@ -1786,6 +1958,8 @@
             }
         });
         
+        // Start maintenance check first
+        checkToolsMaintenance();
         checkExistingSession();
         setTimeout(initMusicButton, 500);
     </script>
