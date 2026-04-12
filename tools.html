@@ -1,0 +1,1793 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Tools Zone | RayyxPrimze</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0a0a1a, #0f0f2a);
+            color: #ffffff;
+            min-height: 100vh;
+        }
+        
+        #bgVideo {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -2;
+            opacity: 0.4;
+            pointer-events: none;
+        }
+        
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(10,10,30,0.85), rgba(0,0,0,0.92));
+            z-index: -1;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 16px;
+        }
+        
+        /* Login Container */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .login-card {
+            background: rgba(15, 15, 35, 0.85);
+            backdrop-filter: blur(15px);
+            border-radius: 48px;
+            padding: 40px 32px;
+            border: 1px solid rgba(255, 215, 0, 0.25);
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+        }
+        
+        .login-card h1 {
+            font-size: 1.8rem;
+            background: linear-gradient(135deg, #FFD966, #FF8C00);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .login-card input {
+            width: 100%;
+            padding: 16px 20px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 40px;
+            color: white;
+            font-size: 1rem;
+            margin-bottom: 16px;
+        }
+        
+        .login-card button {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(95deg, #FFD700, #FF8C00);
+            border: none;
+            border-radius: 40px;
+            font-weight: 700;
+            color: #0a0a1a;
+            cursor: pointer;
+        }
+        
+        .error-msg {
+            background: rgba(255,68,68,0.2);
+            border-left: 3px solid #ff4444;
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        /* Header */
+        .header {
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(12px);
+            border-radius: 30px;
+            padding: 12px 20px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border: 1px solid rgba(255,215,0,0.2);
+        }
+        
+        .header h1 {
+            font-size: 1.3rem;
+            background: linear-gradient(135deg, #FFD966, #FF8C00);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .back-btn, .logout-btn {
+            background: rgba(255,255,255,0.1);
+            border: none;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 30px;
+            cursor: pointer;
+        }
+        
+        .music-toggle-btn {
+            background: rgba(255,215,0,0.2);
+            border: none;
+            color: #ffd700;
+            padding: 8px 12px;
+            border-radius: 30px;
+            cursor: pointer;
+        }
+        
+        .user-info {
+            font-size: 0.7rem;
+            background: rgba(0,0,0,0.5);
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+        
+        /* Chat Messages */
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            background: rgba(0,0,0,0.3);
+            border-radius: 24px;
+            padding: 16px;
+            margin-bottom: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .message {
+            display: flex;
+            gap: 12px;
+            max-width: 100%;
+        }
+        
+        .message-avatar {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #FFD700, #FF8C00);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        
+        .message-avatar i {
+            font-size: 1rem;
+            color: #0a0a1a;
+        }
+        
+        .message-content {
+            flex: 1;
+            background: rgba(0,0,0,0.5);
+            border-radius: 20px;
+            padding: 12px 16px;
+            border-bottom-left-radius: 4px;
+        }
+        
+        .message.user .message-content {
+            background: linear-gradient(95deg, #ff9800, #ff5722);
+            border-bottom-right-radius: 4px;
+            border-bottom-left-radius: 20px;
+        }
+        
+        .message.bot .message-content {
+            background: rgba(0,0,0,0.5);
+            border-bottom-left-radius: 4px;
+        }
+        
+        .message-name {
+            font-size: 0.7rem;
+            opacity: 0.7;
+            margin-bottom: 4px;
+        }
+        
+        .message-text {
+            font-size: 0.85rem;
+            line-height: 1.4;
+            word-break: break-word;
+        }
+        
+        .message-time {
+            font-size: 0.6rem;
+            opacity: 0.5;
+            text-align: right;
+            margin-top: 6px;
+        }
+        
+        /* Menu Box */
+        .menu-box {
+            background: rgba(0,0,0,0.4);
+            border-radius: 24px;
+            padding: 16px;
+            margin-bottom: 12px;
+            border: 1px solid rgba(255,215,0,0.2);
+        }
+        
+        .menu-header {
+            text-align: center;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255,215,0,0.3);
+        }
+        
+        .menu-header h2 {
+            font-size: 1.2rem;
+            background: linear-gradient(135deg, #FFD966, #FF8C00);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .profile-card {
+            background: linear-gradient(135deg, rgba(255,215,0,0.1), rgba(255,100,0,0.05));
+            border-radius: 20px;
+            padding: 12px;
+            margin-bottom: 16px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        
+        .profile-avatar {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #FFD700, #FF8C00);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .profile-avatar i {
+            font-size: 1.5rem;
+            color: #0a0a1a;
+        }
+        
+        .profile-info {
+            flex: 1;
+        }
+        
+        .profile-info .name {
+            font-weight: 700;
+            font-size: 1rem;
+        }
+        
+        .profile-info .status {
+            font-size: 0.7rem;
+            opacity: 0.7;
+        }
+        
+        .stats-row {
+            display: flex;
+            justify-content: space-between;
+            background: rgba(0,0,0,0.3);
+            border-radius: 16px;
+            padding: 10px;
+            margin-bottom: 16px;
+        }
+        
+        .stat-item {
+            text-align: center;
+            flex: 1;
+        }
+        
+        .stat-item i {
+            font-size: 1.2rem;
+            color: #ffd700;
+        }
+        
+        .stat-item .label {
+            font-size: 0.6rem;
+            opacity: 0.6;
+        }
+        
+        .stat-item .value {
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+        
+        .menu-sections {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .menu-section {
+            background: rgba(0,0,0,0.3);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+        
+        .section-title {
+            background: rgba(255,215,0,0.15);
+            padding: 10px 12px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            color: #ffd700;
+        }
+        
+        .section-items {
+            padding: 8px;
+        }
+        
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        
+        .menu-item:last-child {
+            border-bottom: none;
+        }
+        
+        .menu-item:hover {
+            background: rgba(255,215,0,0.1);
+        }
+        
+        .menu-icon {
+            width: 32px;
+            text-align: center;
+        }
+        
+        .menu-icon i {
+            font-size: 1.1rem;
+            color: #ffd700;
+        }
+        
+        .menu-info {
+            flex: 1;
+        }
+        
+        .menu-title {
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .menu-desc {
+            font-size: 0.65rem;
+            opacity: 0.6;
+        }
+        
+        .result-image {
+            max-width: 100%;
+            border-radius: 16px;
+            margin-top: 8px;
+            cursor: pointer;
+        }
+        
+        .result-video {
+            max-width: 100%;
+            border-radius: 16px;
+            margin-top: 8px;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .btn-download {
+            background: rgba(255,215,0,0.2);
+            border: 1px solid #ffd700;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            color: #ffd700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .btn-download:hover {
+            background: rgba(255,215,0,0.4);
+        }
+        
+        .input-area {
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(12px);
+            border-radius: 60px;
+            padding: 8px 16px;
+            display: flex;
+            gap: 10px;
+            border: 1px solid rgba(255,215,0,0.2);
+        }
+        
+        .input-area input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 12px 8px;
+            color: white;
+            font-size: 0.9rem;
+            outline: none;
+        }
+        
+        .input-area button {
+            background: linear-gradient(95deg, #FFD700, #FF8C00);
+            border: none;
+            padding: 0 20px;
+            border-radius: 40px;
+            font-weight: bold;
+            color: #0a0a1a;
+            cursor: pointer;
+        }
+        
+        .typing-indicator {
+            display: flex;
+            gap: 4px;
+            padding: 8px 0;
+        }
+        
+        .typing-indicator span {
+            width: 8px;
+            height: 8px;
+            background: #ffd700;
+            border-radius: 50%;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+        
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+            30% { transform: translateY(-10px); opacity: 1; }
+        }
+        
+        .chat-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+        .chat-messages::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+        }
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: #ffd700;
+            border-radius: 10px;
+        }
+        
+        /* Music Modal */
+        .music-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 3000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .music-modal-content {
+            background: #1a1a2e;
+            border-radius: 32px;
+            padding: 24px;
+            max-width: 500px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .music-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255,215,0,0.3);
+        }
+        
+        .close-music-modal-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+        
+        .music-search-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .music-search-bar input {
+            flex: 1;
+            padding: 12px 16px;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 30px;
+            color: white;
+        }
+        
+        .music-search-bar button {
+            background: #ffd700;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 30px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .music-player-container {
+            background: rgba(0,0,0,0.3);
+            border-radius: 20px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+        
+        .music-song-card {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .music-thumb {
+            width: 100%;
+            max-height: 180px;
+            object-fit: cover;
+            border-radius: 16px;
+        }
+        
+        .music-song-info {
+            text-align: center;
+        }
+        
+        .music-song-title {
+            font-size: 1rem;
+            font-weight: 700;
+        }
+        
+        .music-song-artist {
+            font-size: 0.8rem;
+            opacity: 0.7;
+        }
+        
+        .music-controls-panel {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+        
+        .music-control-btn {
+            padding: 8px 16px;
+            border-radius: 30px;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .music-control-btn.play {
+            background: #28a745;
+            color: white;
+        }
+        
+        .music-control-btn.stop {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .music-control-btn.bg {
+            background: #ffd700;
+            color: #1a1a2e;
+        }
+        
+        .music-placeholder {
+            text-align: center;
+            padding: 40px;
+            opacity: 0.6;
+        }
+        
+        .music-placeholder i {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+        
+        .music-info-card {
+            background: rgba(255,215,0,0.1);
+            border-radius: 16px;
+            padding: 12px;
+            margin-top: 12px;
+        }
+        
+        .music-youtube-link {
+            color: #ff0000;
+            text-decoration: none;
+            display: inline-block;
+            margin-top: 8px;
+        }
+        
+        /* Floating Music Player */
+        .floating-music-player {
+            position: fixed;
+            bottom: 80px;
+            left: 20px;
+            right: 20px;
+            background: #1a1a2e;
+            border-radius: 60px;
+            padding: 10px 16px;
+            z-index: 2000;
+            border: 1px solid rgba(255,215,0,0.3);
+            display: none;
+            backdrop-filter: blur(10px);
+        }
+        
+        .floating-player-content {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        
+        .floating-player-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 2;
+        }
+        
+        .floating-player-info img {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            object-fit: cover;
+        }
+        
+        .floating-player-details {
+            flex: 1;
+        }
+        
+        .floating-player-details div:first-child {
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .floating-player-details div:last-child {
+            font-size: 0.6rem;
+            opacity: 0.7;
+        }
+        
+        .floating-player-controls {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .floating-btn {
+            background: rgba(255,215,0,0.2);
+            border: none;
+            color: #ffd700;
+            padding: 8px 12px;
+            border-radius: 30px;
+            cursor: pointer;
+        }
+        
+        .floating-volume {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .floating-volume input {
+            width: 80px;
+        }
+        
+        @media (max-width: 550px) {
+            .floating-player-content {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .floating-player-controls {
+                justify-content: center;
+            }
+            .floating-volume {
+                justify-content: center;
+            }
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .fa-spin {
+            animation: fa-spin 2s infinite linear;
+        }
+        
+        @keyframes fa-spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <video id="bgVideo" autoplay loop muted playsinline>
+        <source src="https://files.catbox.moe/t8a5ig.mp4" type="video/mp4">
+    </video>
+    <div class="overlay"></div>
+    
+    <!-- LOGIN SECTION -->
+    <div id="loginSection" class="login-container">
+        <div class="login-card">
+            <h1><i class="fas fa-terminal"></i> Tools Zone</h1>
+            <p style="margin: 16px 0;">Login dengan akun web store Anda</p>
+            <div id="loginError" class="error-msg"></div>
+            <input type="text" id="loginUsername" placeholder="Username">
+            <input type="password" id="loginPassword" placeholder="Password">
+            <button onclick="handleLogin()">MASUK</button>
+            <p style="margin-top: 16px; font-size: 0.7rem; opacity: 0.6;">
+                <i class="fas fa-shield-alt"></i> Gunakan akun yang sama dengan web store
+            </p>
+        </div>
+    </div>
+    
+    <!-- MAIN APP -->
+    <div id="mainApp" style="display: none;">
+        <div class="container">
+            <div class="header">
+                <button class="back-btn" onclick="window.location.href='index.html'">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <div class="header-title">
+                    <h1><i class="fas fa-terminal"></i> Tools Zone</h1>
+                </div>
+                <div style="flex:1;"></div>
+                <button id="music-toggle-btn" class="music-toggle-btn">
+                    <i class="fas fa-music"></i>
+                </button>
+                <div class="user-info" id="userInfo">Loading...</div>
+                <button class="logout-btn" onclick="handleLogout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+            
+            <div class="chat-messages" id="chatMessages"></div>
+            
+            <div class="input-area">
+                <i class="fas fa-terminal" style="color:#ffd700;"></i>
+                <input type="text" id="commandInput" placeholder="Ketik perintah... Contoh: .menu atau .search r_itsmyinitials" autocomplete="off">
+                <button onclick="sendCommand()"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- MUSIC MODAL -->
+    <div id="music-modal" class="music-modal">
+        <div class="music-modal-content">
+            <div class="music-modal-header">
+                <h3><i class="fas fa-music"></i> Music Player</h3>
+                <button id="close-music-modal" class="close-music-modal-btn"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="music-modal-body">
+                <div class="music-search-bar">
+                    <input type="text" id="music-search-input" placeholder="Cari lagu...">
+                    <button id="music-search-btn"><i class="fas fa-search"></i> Cari</button>
+                </div>
+                <div id="music-player-container" class="music-player-container">
+                    <div class="music-placeholder">
+                        <i class="fas fa-headphones"></i>
+                        <p>Cari lagu untuk mulai mendengarkan</p>
+                    </div>
+                </div>
+                <div id="music-results-list" class="music-results-list"></div>
+                <div class="music-note" style="margin-top: 12px; font-size: 0.7rem; opacity: 0.6;">
+                    <i class="fas fa-info-circle"></i> Lagu akan tetap muter di latar belakang meskipun modal ditutup.
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- FLOATING MUSIC PLAYER -->
+    <div id="floating-music-player" class="floating-music-player">
+        <div class="floating-player-content">
+            <div class="floating-player-info">
+                <img id="floating-thumb" src="https://via.placeholder.com/40" alt="Thumb">
+                <div class="floating-player-details">
+                    <div id="floating-title">-</div>
+                    <div id="floating-artist">-</div>
+                </div>
+            </div>
+            <div class="floating-player-controls">
+                <button id="floating-playpause" class="floating-btn"><i class="fas fa-play"></i></button>
+                <button id="floating-stop" class="floating-btn"><i class="fas fa-stop"></i></button>
+                <button id="floating-close" class="floating-btn"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="floating-volume">
+                <i class="fas fa-volume-down"></i>
+                <input type="range" id="floating-volume" min="0" max="100" value="50">
+                <i class="fas fa-volume-up"></i>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // ==================== FIREBASE CONFIG ====================
+        const firebaseConfig = {
+            apiKey: "AIzaSyC1mep1L2wQjbBN1CNaAZ7iGW2kemE-osU",
+            authDomain: "rayy-all-web.firebaseapp.com",
+            databaseURL: "https://rayy-all-web-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "rayy-all-web",
+            storageBucket: "rayy-all-web.firebasestorage.app",
+            messagingSenderId: "491699101144",
+            appId: "1:491699101144:web:339bb960e0f8fc2956a6ad"
+        };
+        
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+        
+        // ==================== VARIABLES ====================
+        let currentUser = null;
+        let currentUserId = null;
+        let totalUsers = 0;
+        let userNumber = 0;
+        
+        // Music Player Variables
+        let currentAudio = null;
+        let isPlaying = false;
+        let currentSong = null;
+        
+        // API Base URL
+        const API_BASE = 'https://api.skylow.web.id/api';
+        
+        // Menu Sections
+        const menuSections = [
+            {
+                title: '✨ MENU UTAMA',
+                icon: 'fa-star',
+                items: [
+                    { cmd: '.menu', name: 'Semua Fitur', desc: 'Lihat semua perintah yang tersedia', icon: 'fa-list' },
+                    { cmd: '.search <query>', name: 'Cari TikTok', desc: 'Cari video dari TikTok', icon: 'fab fa-tiktok' },
+                    { cmd: '.ai <pesan>', name: 'AI Grok', desc: 'Chat dengan kecerdasan buatan', icon: 'fa-robot' }
+                ]
+            },
+            {
+                title: '🎨 MAKER & KREATIF',
+                icon: 'fa-palette',
+                items: [
+                    { cmd: '.fakegroup', name: 'Fake Group', desc: 'Buat screenshot grup palsu', icon: 'fa-users' },
+                    { cmd: '.fakechannel', name: 'Fake Channel', desc: 'Buat screenshot channel palsu', icon: 'fa-tv' },
+                    { cmd: '.fakedana', name: 'Fake DANA', desc: 'Buat screenshot saldo DANA', icon: 'fa-money-bill' },
+                    { cmd: '.profileff', name: 'Profile FF', desc: 'Buat profil Free Fire', icon: 'fa-gamepad' },
+                    { cmd: '.fakeff', name: 'Fake FF Card', desc: 'Buat kartu pemain FF', icon: 'fa-id-card' },
+                    { cmd: '.fakedev', name: 'Fake Dev Card', desc: 'Buat kartu developer', icon: 'fa-code' }
+                ]
+            },
+            {
+                title: '🎭 BRAT STYLE',
+                icon: 'fa-crown',
+                items: [
+                    { cmd: '.brat', name: 'Brat Image', desc: 'Buat gambar brat style', icon: 'fa-image' },
+                    { cmd: '.bratvid', name: 'Brat Video', desc: 'Buat video brat style', icon: 'fa-video' },
+                    { cmd: '.bratgura', name: 'Brat Gura', desc: 'Gaya brat Gura', icon: 'fa-fish' },
+                    { cmd: '.bratanime', name: 'Brat Anime', desc: 'Gaya brat anime', icon: 'fa-anime' },
+                    { cmd: '.bratnezuko', name: 'Brat Nezuko', desc: 'Gaya brat Nezuko', icon: 'fa-mask' },
+                    { cmd: '.bratpatrick', name: 'Brat Patrick', desc: 'Gaya brat Patrick', icon: 'fa-star' },
+                    { cmd: '.bratqiqi', name: 'Brat Qiqi', desc: 'Gaya brat Qiqi', icon: 'fa-heart' },
+                    { cmd: '.bratruromiya', name: 'Brat Ruromiya', desc: 'Gaya brat Ruromiya', icon: 'fa-cat' },
+                    { cmd: '.bratsquidward', name: 'Brat Squidward', desc: 'Gaya brat Squidward', icon: 'fa-music' },
+                    { cmd: '.bratbahlil', name: 'Brat Bahlil', desc: 'Gaya brat Bahlil', icon: 'fa-user-tie' },
+                    { cmd: '.bratchika', name: 'Brat Chika', desc: 'Gaya brat Chika', icon: 'fa-smile' },
+                    { cmd: '.bratmenhera', name: 'Brat Menhera', desc: 'Gaya brat Menhera', icon: 'fa-crown' }
+                ]
+            }
+        ];
+        
+        // ==================== MUSIC PLAYER FUNCTIONS ====================
+        
+        // Search Music API (FreeAPI + Fallback)
+        async function searchMusicAPI(query) {
+            try {
+                // API 1: FreeAPI
+                const res = await fetch(`https://api.freeapi.app/api/v1/public/youtube/videos?q=${encodeURIComponent(query)}&limit=5`);
+                const data = await res.json();
+                
+                if (data.statusCode === 200 && data.data && data.data.data && data.data.data.length > 0) {
+                    const videos = data.data.data;
+                    const video = videos[0];
+                    return {
+                        title: video.title || 'Unknown',
+                        artist: video.channelName || 'Unknown',
+                        duration: video.duration || 'Unknown',
+                        thumbnail: video.thumbnail?.[0]?.url || 'https://via.placeholder.com/120',
+                        videoUrl: `https://www.youtube.com/watch?v=${video.videoId}`,
+                        audioUrl: `https://p.oceansaver.in/ajax/download.php?video=https://www.youtube.com/watch?v=${video.videoId}&format=mp3`
+                    };
+                }
+                
+                // API 2: Fallback FAA
+                const fallbackRes = await fetch(`https://api-faa.my.id/faa/ytplay?query=${encodeURIComponent(query)}`);
+                const fallbackData = await fallbackRes.json();
+                if (fallbackData.status && fallbackData.result) {
+                    return {
+                        title: fallbackData.result.title,
+                        artist: fallbackData.result.author || "Unknown",
+                        duration: fallbackData.result.duration_timestamp || "Unknown",
+                        thumbnail: fallbackData.result.thumbnail || 'https://via.placeholder.com/120',
+                        videoUrl: fallbackData.result.url,
+                        audioUrl: fallbackData.result.mp3
+                    };
+                }
+                
+                return null;
+            } catch(e) { 
+                console.error("Search API error:", e);
+                return null; 
+            }
+        }
+        
+        function playMusic(audioUrl, songData) {
+            if (currentAudio) { 
+                currentAudio.pause(); 
+                currentAudio = null; 
+            }
+            
+            currentAudio = new Audio(audioUrl);
+            currentAudio.volume = document.getElementById('floating-volume')?.value / 100 || 0.5;
+            
+            currentAudio.play().catch(e => console.log("Play error:", e));
+            isPlaying = true;
+            currentSong = songData;
+            
+            showFloatingPlayer(songData);
+            
+            currentAudio.addEventListener('ended', () => { 
+                isPlaying = false; 
+                const playPauseBtn = document.getElementById('floating-playpause');
+                if (playPauseBtn) playPauseBtn.innerHTML = '<i class="fas fa-play"></i>';
+            });
+        }
+        
+        function stopMusic() { 
+            if (currentAudio) { 
+                currentAudio.pause(); 
+                currentAudio = null; 
+                isPlaying = false; 
+                currentSong = null; 
+                hideFloatingPlayer(); 
+            } 
+        }
+        
+        function pauseMusic() { 
+            if (currentAudio) { 
+                currentAudio.pause(); 
+                isPlaying = false; 
+                const playPauseBtn = document.getElementById('floating-playpause');
+                if (playPauseBtn) playPauseBtn.innerHTML = '<i class="fas fa-play"></i>';
+            } 
+        }
+        
+        function resumeMusic() { 
+            if (currentAudio) { 
+                currentAudio.play(); 
+                isPlaying = true; 
+                const playPauseBtn = document.getElementById('floating-playpause');
+                if (playPauseBtn) playPauseBtn.innerHTML = '<i class="fas fa-pause"></i>';
+            } 
+        }
+        
+        function showFloatingPlayer(songData) {
+            const player = document.getElementById('floating-music-player');
+            document.getElementById('floating-thumb').src = songData.thumbnail || 'https://via.placeholder.com/40';
+            document.getElementById('floating-title').innerText = songData.title;
+            document.getElementById('floating-artist').innerText = songData.artist;
+            document.getElementById('floating-playpause').innerHTML = '<i class="fas fa-pause"></i>';
+            player.style.display = 'block';
+        }
+        
+        function hideFloatingPlayer() {
+            const player = document.getElementById('floating-music-player');
+            if (player) player.style.display = 'none';
+        }
+        
+        async function searchAndPlayMusic() {
+            const query = document.getElementById('music-search-input').value.trim();
+            if (!query) { 
+                alert("Masukkan judul lagu!"); 
+                return; 
+            }
+            
+            const container = document.getElementById('music-player-container');
+            const resultsContainer = document.getElementById('music-results-list');
+            container.innerHTML = '<div class="loading"><i class="fas fa-spinner fa-spin"></i> Mencari lagu...</div>';
+            resultsContainer.innerHTML = '';
+            
+            try {
+                const song = await searchMusicAPI(query);
+                if (song && song.audioUrl) {
+                    container.innerHTML = `
+                        <div class="music-song-card">
+                            <img class="music-thumb" src="${song.thumbnail}" onerror="this.src='https://via.placeholder.com/300x180'">
+                            <div class="music-song-info">
+                                <div class="music-song-title">${escapeHtml(song.title)}</div>
+                                <div class="music-song-artist">${escapeHtml(song.artist)}</div>
+                                <div class="music-song-duration">⏱️ ${song.duration}</div>
+                            </div>
+                            <div class="music-controls-panel">
+                                <button id="music-play-btn" class="music-control-btn play"><i class="fas fa-play"></i> Putar</button>
+                                <button id="music-stop-btn" class="music-control-btn stop"><i class="fas fa-stop"></i> Stop</button>
+                                <button id="music-background-btn" class="music-control-btn bg"><i class="fas fa-window-restore"></i> Background</button>
+                            </div>
+                        </div>
+                    `;
+                    resultsContainer.innerHTML = `<div class="music-info-card">
+                        <div class="music-info-title">🎵 ${escapeHtml(song.title)}</div>
+                        <div class="music-info-artist">🎤 ${escapeHtml(song.artist)}</div>
+                        <a href="${song.videoUrl}" target="_blank" class="music-youtube-link"><i class="fab fa-youtube"></i> Buka di YouTube</a>
+                        <div class="button-group" style="margin-top:8px;">
+                            <button class="btn-download" onclick="downloadAudio('${song.audioUrl}', '${escapeHtml(song.title)}')"><i class="fas fa-download"></i> Download Audio</button>
+                        </div>
+                    </div>`;
+                    
+                    const playBtn = document.getElementById('music-play-btn');
+                    const stopBtn = document.getElementById('music-stop-btn');
+                    const bgBtn = document.getElementById('music-background-btn');
+                    
+                    if (playBtn) playBtn.onclick = () => playMusic(song.audioUrl, song);
+                    if (stopBtn) stopBtn.onclick = stopMusic;
+                    if (bgBtn) bgBtn.onclick = () => { 
+                        playMusic(song.audioUrl, song); 
+                        const modal = document.getElementById('music-modal');
+                        if (modal) modal.style.display = 'none';
+                    };
+                } else {
+                    container.innerHTML = `<div class="music-placeholder error"><i class="fas fa-exclamation-triangle"></i><p>❌ Lagu tidak ditemukan</p><small>Coba dengan judul yang berbeda</small></div>`;
+                }
+            } catch(e) {
+                console.error("Search error:", e);
+                container.innerHTML = `<div class="music-placeholder error"><i class="fas fa-exclamation-triangle"></i><p>❌ Error: ${e.message}</p></div>`;
+            }
+        }
+        
+        function downloadAudio(audioUrl, filename) {
+            fetch(audioUrl)
+                .then(response => response.blob())
+                .then(blob => {
+                    const blobUrl = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = blobUrl;
+                    a.download = `${filename}.mp3`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(blobUrl);
+                })
+                .catch(err => console.error('Download error:', err));
+        }
+        
+        function showMusicSearchModal() {
+            const modal = document.getElementById('music-modal');
+            modal.style.display = 'flex';
+        }
+        
+        // ==================== LOGIN ====================
+        async function handleLogin() {
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            const errorDiv = document.getElementById('loginError');
+            
+            if (!username || !password) {
+                errorDiv.innerHTML = "Isi username dan password!";
+                errorDiv.classList.add('show');
+                return;
+            }
+            
+            const usersRef = database.ref('users');
+            const snapshot = await usersRef.orderByChild('username').equalTo(username).once('value');
+            
+            if (!snapshot.exists()) {
+                errorDiv.innerHTML = "Username tidak ditemukan!";
+                errorDiv.classList.add('show');
+                return;
+            }
+            
+            let userId = null, userData = null;
+            snapshot.forEach((child) => {
+                if (child.val().password === password) {
+                    userId = child.key;
+                    userData = child.val();
+                }
+            });
+            
+            if (!userId) {
+                errorDiv.innerHTML = "Password salah!";
+                errorDiv.classList.add('show');
+                return;
+            }
+            
+            if (userData.isBanned) {
+                errorDiv.innerHTML = "Akun Anda telah diblokir!";
+                errorDiv.classList.add('show');
+                return;
+            }
+            
+            currentUser = userData;
+            currentUserId = userId;
+            
+            localStorage.setItem('tools_username', username);
+            localStorage.setItem('tools_userId', userId);
+            
+            document.getElementById('loginSection').style.display = 'none';
+            document.getElementById('mainApp').style.display = 'flex';
+            
+            await loadTotalUsers();
+            await showMainMenu();
+        }
+        
+        function checkExistingSession() {
+            const savedUsername = localStorage.getItem('tools_username');
+            const savedUserId = localStorage.getItem('tools_userId');
+            
+            if (savedUsername && savedUserId) {
+                database.ref(`users/${savedUserId}`).once('value').then(snapshot => {
+                    if (snapshot.exists() && !snapshot.val().isBanned) {
+                        currentUser = snapshot.val();
+                        currentUserId = savedUserId;
+                        document.getElementById('loginSection').style.display = 'none';
+                        document.getElementById('mainApp').style.display = 'block';
+                        loadTotalUsers();
+                        showMainMenu();
+                    } else {
+                        localStorage.removeItem('tools_username');
+                        localStorage.removeItem('tools_userId');
+                    }
+                });
+            }
+        }
+        
+        function handleLogout() {
+            localStorage.removeItem('tools_username');
+            localStorage.removeItem('tools_userId');
+            currentUser = null;
+            currentUserId = null;
+            document.getElementById('loginSection').style.display = 'flex';
+            document.getElementById('mainApp').style.display = 'none';
+            document.getElementById('loginUsername').value = '';
+            document.getElementById('loginPassword').value = '';
+        }
+        
+        // ==================== GET TOTAL USERS ====================
+        async function loadTotalUsers() {
+            const snapshot = await database.ref('users').once('value');
+            const users = snapshot.val();
+            if (users) {
+                totalUsers = Object.keys(users).length;
+                const userList = Object.keys(users);
+                userNumber = userList.indexOf(currentUserId) + 1;
+            }
+            updateUserInfo();
+        }
+        
+        function updateUserInfo() {
+            const userInfo = document.getElementById('userInfo');
+            if (userInfo && currentUser) {
+                userInfo.innerHTML = `<i class="fas fa-user"></i> ${currentUser.username}`;
+            }
+        }
+        
+        // ==================== MAIN MENU ====================
+        function getDayName() {
+            const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+            return days[new Date().getDay()];
+        }
+        
+        function getGreeting() {
+            const hour = new Date().getHours();
+            if (hour >= 5 && hour < 11) return 'Pagi';
+            if (hour >= 11 && hour < 15) return 'Siang';
+            if (hour >= 15 && hour < 18) return 'Sore';
+            return 'Malam';
+        }
+        
+        async function showMainMenu() {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+            const greeting = getGreeting();
+            
+            const roleText = currentUser.role === 'admin' ? '👑 Admin' : (currentUser.role === 'premium' ? '💎 Premium' : '⭐ Member');
+            
+            let menuHtml = `
+                <div class="menu-box">
+                    <div class="menu-header">
+                        <h2><i class="fas fa-crown"></i> RayyxPrimze Tools</h2>
+                        <p>Smart Assistant - Siap Membantu Keseharian Mu</p>
+                    </div>
+                    
+                    <div class="profile-card">
+                        <div class="profile-avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="profile-info">
+                            <div class="name">${escapeHtml(currentUser.username)}</div>
+                            <div class="status">${roleText} | Pengguna ke-${userNumber}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="stats-row">
+                        <div class="stat-item">
+                            <i class="fas fa-coins"></i>
+                            <div class="value">${(currentUser.koin || 0).toLocaleString()}</div>
+                            <div class="label">Koin</div>
+                        </div>
+                        <div class="stat-item">
+                            <i class="fas fa-trophy"></i>
+                            <div class="value">${currentUser.level || 'ROOKIE'}</div>
+                            <div class="label">Level</div>
+                        </div>
+                        <div class="stat-item">
+                            <i class="fas fa-clock"></i>
+                            <div class="value">${timeStr} WIB</div>
+                            <div class="label">${greeting}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="menu-sections">
+            `;
+            
+            menuSections.forEach(section => {
+                menuHtml += `
+                    <div class="menu-section">
+                        <div class="section-title">
+                            <i class="fas ${section.icon}"></i> ${section.title}
+                        </div>
+                        <div class="section-items">
+                `;
+                
+                section.items.forEach(item => {
+                    menuHtml += `
+                        <div class="menu-item" onclick="setCommand('${item.cmd.split(' ')[0]}')">
+                            <div class="menu-icon">
+                                <i class="fas ${item.icon}"></i>
+                            </div>
+                            <div class="menu-info">
+                                <div class="menu-title">${item.name}</div>
+                                <div class="menu-desc">${item.desc}</div>
+                            </div>
+                            <i class="fas fa-chevron-right" style="font-size:0.7rem; opacity:0.5;"></i>
+                        </div>
+                    `;
+                });
+                
+                menuHtml += `
+                        </div>
+                    </div>
+                `;
+            });
+            
+            menuHtml += `
+                    </div>
+                    
+                    <div style="margin-top: 16px; padding-top: 12px; border-top: 1px solid rgba(255,215,0,0.2); text-align: center; font-size: 0.6rem; opacity: 0.6;">
+                        <i class="fas fa-terminal"></i> Ketik perintah langsung di kolom bawah
+                    </div>
+                </div>
+            `;
+            
+            addMessage('bot', menuHtml, true);
+        }
+        
+        function setCommand(cmd) {
+            document.getElementById('commandInput').value = cmd + ' ';
+            document.getElementById('commandInput').focus();
+        }
+        
+        // ==================== CHAT FUNCTIONS ====================
+        function getCurrentTime() {
+            return new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+        }
+        
+        function addMessage(sender, text, isHtml = false, isImage = false, imageUrl = null, isVideo = false, videoUrl = null, extraButtons = null) {
+            const container = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender === 'user' ? 'user' : 'bot'}`;
+            
+            const avatarIcon = sender === 'user' ? 'fa-user' : 'fa-robot';
+            const avatarBg = sender === 'user' ? 'linear-gradient(95deg, #ff9800, #ff5722)' : 'linear-gradient(135deg, #FFD700, #FF8C00)';
+            
+            let contentHtml = '';
+            if (isHtml) {
+                contentHtml = text;
+            } else if (isImage && imageUrl) {
+                contentHtml = `
+                    <div>${escapeHtml(text)}</div>
+                    <img src="${imageUrl}" class="result-image" onclick="window.open('${imageUrl}', '_blank')">
+                    <div class="button-group">
+                        <button class="btn-download" onclick="downloadMedia('${imageUrl}', 'image')"><i class="fas fa-download"></i> Download Gambar</button>
+                    </div>
+                `;
+            } else if (isVideo && videoUrl) {
+                contentHtml = `
+                    <div>${escapeHtml(text)}</div>
+                    <video src="${videoUrl}" class="result-video" controls></video>
+                    <div class="button-group">
+                        <button class="btn-download" onclick="downloadMedia('${videoUrl}', 'video')"><i class="fas fa-download"></i> Download Video</button>
+                    </div>
+                `;
+            } else if (extraButtons) {
+                contentHtml = `<div>${escapeHtml(text)}</div><div class="button-group">${extraButtons}</div>`;
+            } else {
+                contentHtml = `<div>${escapeHtml(text)}</div>`;
+            }
+            
+            messageDiv.innerHTML = `
+                <div class="message-avatar" style="background:${avatarBg}">
+                    <i class="fas ${avatarIcon}"></i>
+                </div>
+                <div class="message-content">
+                    <div class="message-name">${sender === 'user' ? currentUser?.username || 'Anda' : 'Tools Bot'}</div>
+                    <div class="message-text">${contentHtml}</div>
+                    <div class="message-time">${getCurrentTime()}</div>
+                </div>
+            `;
+            
+            container.appendChild(messageDiv);
+            container.scrollTop = container.scrollHeight;
+        }
+        
+        function showTyping() {
+            const container = document.getElementById('chatMessages');
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message bot';
+            typingDiv.id = 'typingIndicator';
+            typingDiv.innerHTML = `
+                <div class="message-avatar" style="background:linear-gradient(135deg, #FFD700, #FF8C00)">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <div class="message-content">
+                    <div class="message-name">Tools Bot</div>
+                    <div class="typing-indicator">
+                        <span></span><span></span><span></span>
+                    </div>
+                </div>
+            `;
+            container.appendChild(typingDiv);
+            container.scrollTop = container.scrollHeight;
+        }
+        
+        function hideTyping() {
+            const typing = document.getElementById('typingIndicator');
+            if (typing) typing.remove();
+        }
+        
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/[&<>]/g, function(m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                return m;
+            });
+        }
+        
+        function downloadMedia(url, type) {
+            fetch(url)
+                .then(response => response.blob())
+                .then(blob => {
+                    const blobUrl = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = blobUrl;
+                    a.download = `download_${Date.now()}.${type === 'image' ? 'jpg' : 'mp4'}`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(blobUrl);
+                })
+                .catch(err => console.error('Download error:', err));
+        }
+        
+        // ==================== API HANDLERS ====================
+        
+        // Search TikTok
+        async function searchTikTok(query) {
+            showTyping();
+            try {
+                const response = await fetch(`${API_BASE}/search/tiktok?q=${encodeURIComponent(query)}`);
+                const data = await response.json();
+                hideTyping();
+                
+                if (!data.status || !data.result || data.result.length === 0) {
+                    addMessage('bot', `❌ Tidak ada hasil untuk "${query}"`);
+                    return;
+                }
+                
+                data.result.slice(0, 5).forEach(item => {
+                    const buttons = `
+                        <button class="btn-download" onclick="downloadMedia('${item.link}', 'video')"><i class="fas fa-download"></i> Download Video</button>
+                        <button class="btn-download" onclick="downloadMedia('${item.music}', 'audio')"><i class="fas fa-music"></i> Download Audio</button>
+                        <button class="btn-download" onclick="window.open('${item.link}', '_blank')"><i class="fab fa-tiktok"></i> Buka di TikTok</button>
+                    `;
+                    addMessage('bot', `🎵 ${escapeHtml(item.author?.nickname || 'Unknown')}\n❤️ ${item.stats?.likes || 0} likes | 👁️ ${item.stats?.plays || 0} views`, false, false, null, false, null, buttons);
+                });
+            } catch (error) {
+                hideTyping();
+                addMessage('bot', `❌ Error: ${error.message}`);
+            }
+        }
+        
+        // AI Grok
+        async function aiChat(pesan) {
+            showTyping();
+            try {
+                const response = await fetch(`${API_BASE}/ai/grok?q=${encodeURIComponent(pesan)}`);
+                const data = await response.json();
+                hideTyping();
+                
+                if (data.status && data.response) {
+                    addMessage('bot', data.response);
+                } else {
+                    addMessage('bot', `❌ Gagal mendapatkan respons`);
+                }
+            } catch (error) {
+                hideTyping();
+                addMessage('bot', `❌ Error: ${error.message}`);
+            }
+        }
+        
+        // Profile FF
+        async function profileFF(nickname, guild, bg) {
+            showTyping();
+            try {
+                const url = `${API_BASE}/maker/profileff?nickname=${encodeURIComponent(nickname)}&guild=${encodeURIComponent(guild)}&bg=${encodeURIComponent(bg)}`;
+                const response = await fetch(url);
+                const blob = await response.blob();
+                const blobUrl = URL.createObjectURL(blob);
+                hideTyping();
+                addMessage('bot', `🎮 Profile FF Created!\nNickname: ${nickname}\nGuild: ${guild}`, false, true, blobUrl);
+            } catch (error) {
+                hideTyping();
+                addMessage('bot', `❌ Error: ${error.message}`);
+            }
+        }
+        
+        // Fake Dev
+        async function fakeDev(text, imageUrl, verified) {
+            showTyping();
+            try {
+                const url = `${API_BASE}/maker/fakedev?text=${encodeURIComponent(text)}&image=${encodeURIComponent(imageUrl)}&verified=${verified}`;
+                const response = await fetch(url);
+                const blob = await response.blob();
+                const blobUrl = URL.createObjectURL(blob);
+                hideTyping();
+                addMessage('bot', `👨‍💻 Fake Dev Card Created!\nDeveloper: ${text}\nVerified: ${verified}`, false, true, blobUrl);
+            } catch (error) {
+                hideTyping();
+                addMessage('bot', `❌ Error: ${error.message}`);
+            }
+        }
+        
+        // Brat Video
+        async function bratVideo(text) {
+            showTyping();
+            try {
+                const url = `${API_BASE}/maker/bratvid?text=${encodeURIComponent(text)}`;
+                const response = await fetch(url);
+                const blob = await response.blob();
+                const blobUrl = URL.createObjectURL(blob);
+                hideTyping();
+                addMessage('bot', `🎬 Brat Video Created!\nTeks: "${text}"`, false, false, null, true, blobUrl);
+            } catch (error) {
+                hideTyping();
+                addMessage('bot', `❌ Error: ${error.message}`);
+            }
+        }
+        
+        // Brat Image
+        async function bratImage(text) {
+            showTyping();
+            try {
+                const url = `${API_BASE}/maker/brat?text=${encodeURIComponent(text)}`;
+                const response = await fetch(url);
+                const blob = await response.blob();
+                const blobUrl = URL.createObjectURL(blob);
+                hideTyping();
+                addMessage('bot', `🎨 Brat Image Created!\nTeks: "${text}"`, false, true, blobUrl);
+            } catch (error) {
+                hideTyping();
+                addMessage('bot', `❌ Error: ${error.message}`);
+            }
+        }
+        
+        // Fake FF
+        async function fakeFF(text, bg) {
+            showTyping();
+            try {
+                const url = `${API_BASE}/maker/fakeff?text=${encodeURIComponent(text)}&bg=${encodeURIComponent(bg)}`;
+                const response = await fetch(url);
+                const blob = await response.blob();
+                const blobUrl = URL.createObjectURL(blob);
+                hideTyping();
+                addMessage('bot', `🎮 Fake FF Card Created!\nPemain: ${text}\nBackground: ${bg}`, false, true, blobUrl);
+            } catch (error) {
+                hideTyping();
+                addMessage('bot', `❌ Error: ${error.message}`);
+            }
+        }
+        
+        // Fake Group
+        async function fakeGroup(imageUrl, name, members, desc, date) {
+            showTyping();
+            try {
+                const url = `${API_BASE}/maker/fakegroup?image=${encodeURIComponent(imageUrl)}&name=${encodeURIComponent(name)}&members=${encodeURIComponent(members)}&desc=${encodeURIComponent(desc)}&date=${encodeURIComponent(date)}`;
+                const response = await fetch(url);
+                const blob = await response.blob();
+                const blobUrl = URL.createObjectURL(blob);
+                hideTyping();
+                addMessage('bot', `👥 Fake Group Created!\nNama: ${name}\nAnggota: ${members}`, false, true, blobUrl);
+            } catch (error) {
+                hideTyping();
+                addMessage('bot', `❌ Error: ${error.message}`);
+            }
+        }
+        
+        // Fake Channel
+        async function fakeChannel(imageUrl, name, followers, desc, date, reach, clean) {
+            showTyping();
+            try {
+                const url = `${API_BASE}/maker/fakech2?image=${encodeURIComponent(imageUrl)}&name=${encodeURIComponent(name)}&followers=${encodeURIComponent(followers)}&desc=${encodeURIComponent(desc)}&date=${encodeURIComponent(date)}&reach=${encodeURIComponent(reach)}&clean=${encodeURIComponent(clean)}`;
+                const response = await fetch(url);
+                const blob = await response.blob();
+                const blobUrl = URL.createObjectURL(blob);
+                hideTyping();
+                addMessage('bot', `📺 Fake Channel Created!\nNama: ${name}\nFollowers: ${followers}`, false, true, blobUrl);
+            } catch (error) {
+                hideTyping();
+                addMessage('bot', `❌ Error: ${error.message}`);
+            }
+        }
+        
+        // Fake DANA
+        async function fakeDana(text) {
+            showTyping();
+            try {
+                const url = `${API_BASE}/maker/fakedana?text=${encodeURIComponent(text)}`;
+                const response = await fetch(url);
+                const blob = await response.blob();
+                const blobUrl = URL.createObjectURL(blob);
+                hideTyping();
+                addMessage('bot', `💰 Fake DANA Saldo: Rp ${text}`, false, true, blobUrl);
+            } catch (error) {
+                hideTyping();
+                addMessage('bot', `❌ Error: ${error.message}`);
+            }
+        }
+        
+        // Brat Generator
+        async function bratGenerator(type, text) {
+            showTyping();
+            try {
+                const url = `${API_BASE}/maker/${type}?text=${encodeURIComponent(text)}`;
+                const response = await fetch(url);
+                const blob = await response.blob();
+                const blobUrl = URL.createObjectURL(blob);
+                hideTyping();
+                addMessage('bot', `🎨 Brat ${type.replace('brat', '').toUpperCase()}\nTeks: "${text}"`, false, true, blobUrl);
+            } catch (error) {
+                hideTyping();
+                addMessage('bot', `❌ Error: ${error.message}`);
+            }
+        }
+        
+        // ==================== COMMAND PARSER ====================
+        async function sendCommand() {
+            const input = document.getElementById('commandInput');
+            const command = input.value.trim();
+            if (!command) return;
+            
+            addMessage('user', command);
+            input.value = '';
+            
+            const parts = command.split(' ');
+            const cmd = parts[0].toLowerCase();
+            const args = parts.slice(1);
+            
+            // .menu
+            if (cmd === '.menu') {
+                await showMainMenu();
+                return;
+            }
+            
+            // .search <query> (TikTok)
+            if (cmd === '.search' && args.length > 0) {
+                await searchTikTok(args.join(' '));
+                return;
+            }
+            
+            // .ai <pesan>
+            if (cmd === '.ai' && args.length > 0) {
+                await aiChat(args.join(' '));
+                return;
+            }
+            
+            // .profileff
+            if (cmd === '.profileff') {
+                const nickname = prompt('Masukkan nickname:');
+                if (!nickname) { addMessage('bot', '❌ Dibatalkan'); return; }
+                const guild = prompt('Masukkan nama guild:');
+                if (!guild) { addMessage('bot', '❌ Dibatalkan'); return; }
+                const bg = prompt('Masukkan background (1-10):', '1');
+                await profileFF(nickname, guild, bg);
+                return;
+            }
+            
+            // .fakedev
+            if (cmd === '.fakedev') {
+                const text = prompt('Masukkan nama developer:');
+                if (!text) { addMessage('bot', '❌ Dibatalkan'); return; }
+                const imageUrl = prompt('Masukkan URL gambar:');
+                if (!imageUrl) { addMessage('bot', '❌ Dibatalkan'); return; }
+                const verified = prompt('Verified? (true/false):', 'true');
+                await fakeDev(text, imageUrl, verified);
+                return;
+            }
+            
+            // .bratvid
+            if (cmd === '.bratvid' && args.length > 0) {
+                await bratVideo(args.join(' '));
+                return;
+            }
+            
+            // .brat
+            if (cmd === '.brat' && args.length > 0) {
+                await bratImage(args.join(' '));
+                return;
+            }
+            
+            // .fakeff
+            if (cmd === '.fakeff' && args.length > 0) {
+                const bg = args[args.length - 1];
+                const text = args.slice(0, -1).join(' ');
+                await fakeFF(text, bg);
+                return;
+            }
+            
+            // .fakegroup
+            if (cmd === '.fakegroup') {
+                const imageUrl = prompt('URL gambar profil grup:');
+                if (!imageUrl) { addMessage('bot', '❌ Dibatalkan'); return; }
+                const name = prompt('Nama grup:');
+                if (!name) { addMessage('bot', '❌ Dibatalkan'); return; }
+                const members = prompt('Jumlah anggota:');
+                if (!members) { addMessage('bot', '❌ Dibatalkan'); return; }
+                const desc = prompt('Deskripsi grup:') || '-';
+                const date = prompt('Tanggal dibuat:') || '-';
+                await fakeGroup(imageUrl, name, members, desc, date);
+                return;
+            }
+            
+            // .fakechannel
+            if (cmd === '.fakechannel') {
+                const imageUrl = prompt('URL gambar profil channel:');
+                if (!imageUrl) { addMessage('bot', '❌ Dibatalkan'); return; }
+                const name = prompt('Nama channel:');
+                if (!name) { addMessage('bot', '❌ Dibatalkan'); return; }
+                const followers = prompt('Jumlah followers:');
+                if (!followers) { addMessage('bot', '❌ Dibatalkan'); return; }
+                const desc = prompt('Deskripsi channel:') || '-';
+                const date = prompt('Tanggal dibuat:') || '-';
+                const reach = prompt('Akun dijangkau:') || '-';
+                const clean = prompt('Pengikut bersih:') || '-';
+                await fakeChannel(imageUrl, name, followers, desc, date, reach, clean);
+                return;
+            }
+            
+            // .fakedana
+            if (cmd === '.fakedana' && args.length > 0) {
+                await fakeDana(args.join(' '));
+                return;
+            }
+            
+            // Brat commands
+            const bratCommands = ['.bratmenhera', '.bratanime', '.bratnezuko', '.bratpatrick', '.bratqiqi', '.bratruromiya', '.bratsquidward', '.bratbahlil', '.bratchika', '.bratgura'];
+            if (bratCommands.includes(cmd) && args.length > 0) {
+                await bratGenerator(cmd.substring(1), args.join(' '));
+                return;
+            }
+            
+            addMessage('bot', `❌ Perintah "${cmd}" tidak dikenal. Ketik .menu untuk melihat daftar perintah.`);
+        }
+        
+        // ==================== INIT MUSIC BUTTON ====================
+        function initMusicButton() {
+            const btn = document.getElementById('music-toggle-btn');
+            if (btn) {
+                btn.onclick = function(e) {
+                    e.preventDefault();
+                    showMusicSearchModal();
+                };
+            }
+            
+            // Floating player buttons
+            const playPauseBtn = document.getElementById('floating-playpause');
+            const stopBtn = document.getElementById('floating-stop');
+            const closeBtn = document.getElementById('floating-close');
+            const volumeSlider = document.getElementById('floating-volume');
+            
+            if (playPauseBtn) {
+                playPauseBtn.onclick = () => {
+                    if (isPlaying) pauseMusic();
+                    else if (currentAudio) resumeMusic();
+                };
+            }
+            if (stopBtn) stopBtn.onclick = stopMusic;
+            if (closeBtn) closeBtn.onclick = () => { stopMusic(); hideFloatingPlayer(); };
+            if (volumeSlider) {
+                volumeSlider.oninput = (e) => { if (currentAudio) currentAudio.volume = e.target.value / 100; };
+            }
+            
+            // Modal close button
+            const closeModal = document.getElementById('close-music-modal');
+            if (closeModal) {
+                closeModal.onclick = () => {
+                    document.getElementById('music-modal').style.display = 'none';
+                };
+            }
+            
+            // Search button
+            const searchBtn = document.getElementById('music-search-btn');
+            if (searchBtn) {
+                searchBtn.onclick = searchAndPlayMusic;
+            }
+            
+            // Enter key
+            const searchInput = document.getElementById('music-search-input');
+            if (searchInput) {
+                searchInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') searchAndPlayMusic();
+                });
+            }
+        }
+        
+        document.getElementById('commandInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendCommand();
+            }
+        });
+        
+        checkExistingSession();
+        setTimeout(initMusicButton, 500);
+    </script>
+</body>
+</html>
