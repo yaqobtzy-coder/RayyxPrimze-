@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+    <title>Rayy Store · Generator Struk & Teks</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #e6dfd6;
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #b47b4c, #8a623f);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header p {
+            color: #666;
+            margin-top: 8px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 12px 28px;
+            border: 2px solid #d0c4b6;
+            border-radius: 40px;
+            background: transparent;
+            font-size: 15px;
+            font-weight: 600;
+            color: #555;
+            cursor: pointer;
+            transition: 0.3s;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .tab-btn:hover {
+            background: rgba(180, 123, 76, 0.1);
+            border-color: #b47b4c;
+        }
+
+        .tab-btn.active {
+            background: #b47b4c;
+            border-color: #b47b4c;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* ========== STRUK PANEL ========== */
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 32px;
+        }
+
+        @media (max-width: 760px) {
+            .two-col {
+                grid-template-columns: 1fr;
+                gap: 28px;
+            }
+        }
+
+        .form-panel {
+            background: #ffffff;
+            border-radius: 28px;
+            padding: 24px 22px 28px;
+            border: 1px solid #d0c4b6;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.04);
+        }
+
+        .form-panel h2 {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1a1a1a;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 22px;
+            letter-spacing: -0.2px;
+        }
+
+        .form-panel h2 i {
+            color: #b47b4c;
+            font-size: 20px;
+        }
+
+        .field {
+            margin-bottom: 18px;
+        }
+
+        .field label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #222;
+            margin-bottom: 5px;
+        }
+
+        .field input,
+        .field textarea,
+        .field select {
+            width: 100%;
+            padding: 12px 16px;
+            background: #fcfcfc;
+            border: 1.5px solid #ccc2b6;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #111;
+            transition: 0.2s;
+            outline: none;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .field input:focus,
+        .field textarea:focus,
+        .field select:focus {
+            border-color: #b47b4c;
+            box-shadow: 0 0 0 4px rgba(180, 123, 76, 0.12);
+            background: #ffffff;
+        }
+
+        .field textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        .field select {
+            appearance: none;
+            cursor: pointer;
+        }
+
+        .field .current-time {
+            font-size: 12px;
+            color: #b47b4c;
+            margin-top: 5px;
+        }
+
+        .btn-generate {
+            width: 100%;
+            background: #1a1a1a;
+            border: none;
+            padding: 14px;
+            border-radius: 40px;
+            font-weight: 700;
+            font-size: 17px;
+            color: white;
+            letter-spacing: 0.3px;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.15);
+            transition: 0.15s;
+            margin-top: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-generate:hover {
+            background: #333;
+            transform: scale(0.98);
+        }
+
+        .btn-refresh {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.05);
+            border: 1px solid #d0c4b6;
+            padding: 12px;
+            border-radius: 40px;
+            color: #333;
+            cursor: pointer;
+            margin-top: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            transition: 0.2s;
+        }
+
+        .btn-refresh:hover {
+            background: rgba(0, 0, 0, 0.1);
+        }
+
+        .struk-panel {
+            background: #ffffff;
+            border-radius: 28px;
+            padding: 20px 18px 18px;
+            border: 1px solid #d0c4b6;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.04);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .struk-panel .panel-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #222;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+            background: #f0ebe4;
+            padding: 6px 22px;
+            border-radius: 40px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .canvas-wrapper {
+            background: #ffffff;
+            border-radius: 18px;
+            padding: 10px;
+            border: 1px solid #d6cbc0;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+        }
+
+        #strukCanvas {
+            width: 100%;
+            height: auto;
+            max-width: 380px;
+            aspect-ratio: 340 / 580;
+            display: block;
+            border-radius: 12px;
+            background: #ffffff;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+        }
+
+        .btn-download {
+            margin-top: 18px;
+            background: #1a1a1a;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 15px;
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: 0.15s;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .btn-download:hover {
+            background: #333;
+            transform: scale(0.97);
+        }
+
+        .store-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+            background: #f5f0ea;
+            padding: 6px 18px;
+            border-radius: 60px;
+            border: 1px solid #d6cbc0;
+        }
+
+        .store-badge i {
+            font-size: 24px;
+            color: #b47b4c;
+        }
+
+        .store-badge span {
+            font-weight: 700;
+            color: #1a1a1a;
+            font-size: 15px;
+        }
+
+        .footer-tags {
+            margin-top: 8px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            justify-content: center;
+        }
+
+        .footer-tags .tag {
+            font-size: 12px;
+            background: #f0ebe4;
+            padding: 4px 16px;
+            border-radius: 40px;
+            color: #1a1a1a;
+            font-weight: 500;
+        }
+
+        .footer-tags .tag i {
+            margin-right: 4px;
+            color: #b47b4c;
+        }
+
+        /* ========== TEKS GENERATOR ========== */
+        .teks-layout {
+            display: grid;
+            grid-template-columns: 340px 1fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 900px) {
+            .teks-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .teks-form-panel {
+            background: #ffffff;
+            border-radius: 28px;
+            padding: 24px 22px 28px;
+            border: 1px solid #d0c4b6;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.04);
+            position: sticky;
+            top: 20px;
+            height: fit-content;
+        }
+
+        .teks-form-panel h3 {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 20px;
+            border-left: 3px solid #b47b4c;
+            padding-left: 12px;
+        }
+
+        .teks-form-panel .form-group {
+            margin-bottom: 18px;
+        }
+
+        .teks-form-panel .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #222;
+            margin-bottom: 5px;
+        }
+
+        .teks-form-panel .form-group input,
+        .teks-form-panel .form-group select,
+        .teks-form-panel .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            background: #fcfcfc;
+            border: 1.5px solid #ccc2b6;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #111;
+            transition: 0.2s;
+            outline: none;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .teks-form-panel .form-group input:focus,
+        .teks-form-panel .form-group select:focus,
+        .teks-form-panel .form-group textarea:focus {
+            border-color: #b47b4c;
+            box-shadow: 0 0 0 4px rgba(180, 123, 76, 0.12);
+            background: #ffffff;
+        }
+
+        .teks-form-panel .form-group textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        .teks-form-panel .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .teks-templates-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .template-card {
+            background: #ffffff;
+            border-radius: 20px;
+            border: 1px solid #d0c4b6;
+            overflow: hidden;
+            transition: 0.3s;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+        }
+
+        .template-card:hover {
+            border-color: #b47b4c;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+        }
+
+        .template-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 20px;
+            background: #f8f4ef;
+            border-bottom: 1px solid #d0c4b6;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .template-name {
+            color: #1a1a1a;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .template-name i {
+            color: #b47b4c;
+            margin-right: 8px;
+        }
+
+        .copy-btn {
+            background: rgba(180, 123, 76, 0.15);
+            border: none;
+            padding: 6px 16px;
+            border-radius: 20px;
+            color: #b47b4c;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: 0.2s;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .copy-btn:hover {
+            background: #b47b4c;
+            color: white;
+        }
+
+        .template-content {
+            padding: 16px 20px;
+        }
+
+        .template-text {
+            background: #f8f4ef;
+            border-radius: 12px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: #222;
+            white-space: pre-wrap;
+            word-break: break-word;
+            line-height: 1.7;
+            max-height: 350px;
+            overflow-y: auto;
+            border: 1px solid #e8e0d6;
+        }
+
+        /* ========== TOAST ========== */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #22c55e;
+            color: white;
+            padding: 14px 24px;
+            border-radius: 40px;
+            font-size: 14px;
+            font-weight: 600;
+            z-index: 1000;
+            animation: slideIn 0.3s ease;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+        }
+
+        .toast.error {
+            background: #ef4444;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideOut {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+        }
+
+        .loading-spinner {
+            text-align: center;
+            padding: 40px;
+            color: #888;
+        }
+
+        .loading-spinner i {
+            font-size: 36px;
+            color: #b47b4c;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from {
+                transform: rotate(0deg);
+            }
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f0ebe4;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #b47b4c;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #8a623f;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- HEADER -->
+        <div class="header">
+            <h1><i class="fas fa-store"></i> Rayy Store · Tools</h1>
+            <p>Generator Struk Belanja & Teks Pesanan Selesai</p>
+        </div>
+
+        <!-- TABS -->
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="struk"><i class="fas fa-receipt"></i> Generator Struk</button>
+            <button class="tab-btn" data-tab="teks"><i class="fas fa-copy"></i> Generator Teks</button>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- TAB 1: STRUK -->
+        <!-- ============================================================ -->
+        <div class="tab-content active" id="tab-struk">
+            <div class="two-col">
+                <!-- FORM STRUK -->
+                <div class="form-panel">
+                    <h2><i class="fas fa-pen-alt"></i> Isi Data Struk</h2>
+
+                    <div class="field">
+                        <label><i class="fas fa-user" style="margin-right:6px; color:#b47b4c;"></i> Nama Pembeli</label>
+                        <input type="text" id="namaPembeli" placeholder="Nama pembeli" value="Sisca Khaliva" />
+                    </div>
+
+                    <div class="field">
+                        <label><i class="fas fa-boxes" style="margin-right:6px; color:#b47b4c;"></i> Daftar Barang</label>
+                        <textarea id="daftarBarang" rows="4" placeholder="Contoh:&#10;1. Marina Kakadu-C 4 x Rp 12.000&#10;2. Indomie Goreng 1 lusin x Rp 36.000">1. Marina Kakadu-C 4 x Rp 12.000
+2. Fruit Tea Apple 1 x Rp 7.000
+3. Belfood Sosis Bakar 1 x Rp 27.000</textarea>
+                    </div>
+
+                    <div class="field">
+                        <label><i class="fas fa-money-bill-wave" style="margin-right:6px; color:#b47b4c;"></i> Total (Rp)</label>
+                        <input type="number" id="total" placeholder="Total" value="70000" />
+                    </div>
+
+                    <div class="field">
+                        <label><i class="fas fa-hand-holding-usd" style="margin-right:6px; color:#b47b4c;"></i> Bayar (Transfer)</label>
+                        <input type="number" id="bayar" placeholder="Bayar" value="70000" />
+                    </div>
+
+                    <div class="field" style="margin-bottom: 22px;">
+                        <label><i class="far fa-calendar-alt" style="margin-right:6px; color:#b47b4c;"></i> Tanggal & Waktu (real-time)</label>
+                        <input type="text" id="tanggalDisplay" readonly style="background:#f5f0ea; color:#111; font-weight:500;" />
+                    </div>
+
+                    <button class="btn-generate" id="generateBtn">
+                        <i class="fas fa-sync-alt"></i> Buat / Refresh Struk
+                    </button>
+
+                    <div class="footer-tags" style="margin-top:16px;">
+                        <span class="tag"><i class="fas fa-store"></i> Rayy Store</span>
+                        <span class="tag"><i class="fas fa-globe"></i> rayy.tokonet.cloud</span>
+                        <span class="tag"><i class="fas fa-tag"></i> Nokos · Sewabot · Script</span>
+                    </div>
+                </div>
+
+                <!-- STRUK DISPLAY -->
+                <div class="struk-panel">
+                    <div class="panel-label"><i class="fas fa-receipt"></i> STRUK BELANJA</div>
+
+                    <div class="store-badge">
+                        <i class="fas fa-crown"></i>
+                        <span>Rayy Store</span>
+                        <i class="fas fa-bolt" style="font-size:14px; opacity:0.5;"></i>
+                    </div>
+
+                    <div class="canvas-wrapper">
+                        <canvas id="strukCanvas" width="340" height="580"></canvas>
+                    </div>
+
+                    <button class="btn-download" id="downloadBtn">
+                        <i class="fas fa-download"></i> Unduh PNG
+                    </button>
+
+                    <div style="margin-top:8px; font-size:11px; color:#555; text-align:center;">
+                        <i class="fas fa-check-circle" style="color:#2d7d46;"></i>
+                        Layanan Nokos · Sewabot · Script Bot · Suntik Sosmed
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- TAB 2: TEKS GENERATOR -->
+        <!-- ============================================================ -->
+        <div class="tab-content" id="tab-teks">
+            <div class="teks-layout">
+                <!-- FORM TEKS -->
+                <div class="teks-form-panel">
+                    <h3><i class="fas fa-edit"></i> Data Pesanan</h3>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-user"></i> Nama Pembeli</label>
+                        <input type="text" id="teksNama" placeholder="Nama pembeli" value="Ryy" />
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-box"></i> Produk</label>
+                        <input type="text" id="teksProduk" placeholder="Nama produk" value="Paket Nokos + Script Bot Premium" />
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-money-bill"></i> Total Bayar</label>
+                        <input type="text" id="teksTotal" placeholder="Contoh: 5.082" value="5.082" />
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label><i class="fas fa-qrcode"></i> Metode</label>
+                            <select id="teksMetode">
+                                <option value="QRIS">QRIS</option>
+                                <option value="Bank Transfer">Bank Transfer</option>
+                                <option value="E-Wallet">E-Wallet</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-id-card"></i> ID Transaksi</label>
+                            <input type="text" id="teksTrxId" placeholder="ID Transaksi" value="OK1404040 - Nobu" />
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-link"></i> Link Bukti / Panel</label>
+                        <input type="text" id="teksLink" placeholder="https://..." value="https://panel.rayy.tokonet.cloud" />
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-calendar"></i> Tanggal (real-time)</label>
+                        <input type="text" id="teksTanggal" readonly style="background:#f5f0ea; color:#111; font-weight:500;" />
+                    </div>
+
+                    <button class="btn-generate" id="teksGenerateBtn">
+                        <i class="fas fa-sync-alt"></i> Generate Semua Template
+                    </button>
+                </div>
+
+                <!-- TEMPLATES TEKS -->
+                <div class="teks-templates-panel" id="teksTemplatesPanel">
+                    <div class="loading-spinner">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <p>Memuat template...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- SCRIPT -->
+    <!-- ============================================================ -->
+    <script>
+        // ================================================================
+        // TAB SWITCHING
+        // ================================================================
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                this.classList.add('active');
+                document.getElementById('tab-' + this.dataset.tab).classList.add('active');
+            });
+        });
+
+        // ================================================================
+        // STRUK GENERATOR
+        // ================================================================
+        (function() {
+            const canvas = document.getElementById('strukCanvas');
+            const ctx = canvas.getContext('2d');
+
+            const namaInput = document.getElementById('namaPembeli');
+            const barangInput = document.getElementById('daftarBarang');
+            const totalInput = document.getElementById('total');
+            const bayarInput = document.getElementById('bayar');
+            const tanggalDisplay = document.getElementById('tanggalDisplay');
+
+            const generateBtn = document.getElementById('generateBtn');
+            const downloadBtn = document.getElementById('downloadBtn');
+
+            const LOGO_URL =
+                'https://raw.githubusercontent.com/ZrooPro/SaveDat1/main/uploads/20260626_132628_168_qgc2z58p.jpg';
+
+            let logoImage = null;
+            let logoLoaded = false;
+
+            function getCurrentDateTime() {
+                const now = new Date();
+                const d = String(now.getDate()).padStart(2, '0');
+                const m = String(now.getMonth() + 1).padStart(2, '0');
+                const y = now.getFullYear();
+                const jam = String(now.getHours()).padStart(2, '0');
+                const min = String(now.getMinutes()).padStart(2, '0');
+                const det = String(now.getSeconds()).padStart(2, '0');
+                return `${d}/${m}/${y} ${jam}:${min}:${det}`;
+            }
+
+            function getDateOnly() {
+                const now = new Date();
+                const d = String(now.getDate()).padStart(2, '0');
+                const m = String(now.getMonth() + 1).padStart(2, '0');
+                const y = now.getFullYear();
+                return `${y}-${m}-${d}`;
+            }
+
+            function getTimeOnly() {
+                const now = new Date();
+                const jam = String(now.getHours()).padStart(2, '0');
+                const min = String(now.getMinutes()).padStart(2, '0');
+                const det = String(now.getSeconds()).padStart(2, '0');
+                return `${jam}:${min}:${det}`;
+            }
+
+            function updateDateTimeDisplay() {
+                const str = getCurrentDateTime();
+                tanggalDisplay.value = str;
+                return str;
+            }
+
+            function loadLogo(callback) {
+                if (logoLoaded) { callback(); return; }
+                const img = new Image();
+                img.crossOrigin = 'anonymous';
+                img.onload = function() { logoImage = img;
+                    logoLoaded = true;
+                    callback(); };
+                img.onerror = function() { logoLoaded = true;
+                    callback(); };
+                img.src = LOGO_URL;
+            }
+
+            function drawTextLogo(y) {
+                const w = 340;
+                const logoX = w / 2 - 55;
+                const logoY = y;
+                const logoW = 110;
+                const logoH = 44;
+
+                ctx.fillStyle = '#f5f0ea';
+                ctx.shadowColor = 'rgba(0,0,0,0.05)';
+                ctx.shadowBlur = 8;
+                ctx.shadowOffsetX = 0;
+                ctx.shadowOffsetY = 2;
+                ctx.beginPath();
+                ctx.roundRect(logoX, logoY, logoW, logoH, 12);
+                ctx.fill();
+                ctx.shadowColor = 'transparent';
+                ctx.shadowBlur = 0;
+
+                ctx.strokeStyle = '#d6cbc0';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.roundRect(logoX, logoY, logoW, logoH, 12);
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.font = '20px "Font Awesome 6 Free"';
+                ctx.fillStyle = '#b47b4c';
+                ctx.fillText('\uf521', logoX + 28, logoY + logoH / 2);
+
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'middle';
+                ctx.font = '800 16px "Inter", sans-serif';
+                ctx.fillStyle = '#1a1a1a';
+                ctx.fillText('Rayy', logoX + 48, logoY + 14);
+                ctx.font = '600 11px "Inter", sans-serif';
+                ctx.fillStyle = '#555555';
+                ctx.fillText('Store', logoX + 48, logoY + 32);
+
+                return logoH + 10;
+            }
+
+            function drawStruk(nama, barangText, total, bayar) {
+                const w = 340,
+                    h = 580;
+                ctx.clearRect(0, 0, w, h);
+
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, w, h);
+
+                ctx.strokeStyle = '#c0b4a6';
+                ctx.lineWidth = 1.2;
+                ctx.strokeRect(8, 8, w - 16, h - 16);
+
+                let y = 14;
+                const left = 22,
+                    right = w - 22;
+
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'top';
+
+                // LOGO
+                if (logoImage && logoLoaded) {
+                    const logoSize = 70;
+                    const logoX = w / 2 - logoSize / 2;
+                    const logoY = y;
+                    try {
+                        ctx.drawImage(logoImage, logoX, logoY, logoSize, logoSize);
+                        y += logoSize + 6;
+                    } catch (e) {
+                        y += drawTextLogo(y);
+                    }
+                } else {
+                    y += drawTextLogo(y);
+                }
+
+                // STRIK
+                ctx.font = '800 26px "Inter", sans-serif';
+                ctx.fillStyle = '#000000';
+                ctx.fillText('STRUK', w / 2, y);
+                y += 32;
+
+                // Nama toko
+                ctx.font = '700 16px "Inter", sans-serif';
+                ctx.fillStyle = '#000000';
+                ctx.fillText('Rayy Store', w / 2, y);
+                y += 24;
+
+                // Web Store
+                ctx.font = '500 10px "Inter", sans-serif';
+                ctx.fillStyle = '#000000';
+                ctx.fillText('https://rayy.tokonet.cloud', w / 2, y);
+                y += 18;
+
+                ctx.font = '500 10px "Inter", sans-serif';
+                ctx.fillStyle = '#000000';
+                ctx.fillText('Selamat datang di toko kami', w / 2, y);
+                y += 18;
+
+                // Kode unik
+                const kodeUnik = '163582' + getDateOnly().replace(/-/g, '') + getTimeOnly().replace(/:/g, '');
+                ctx.font = '500 9px "Inter", sans-serif';
+                ctx.fillStyle = '#333333';
+                ctx.fillText(kodeUnik, w / 2, y);
+                y += 20;
+
+                // Garis
+                ctx.beginPath();
+                ctx.moveTo(16, y);
+                ctx.lineTo(w - 16, y);
+                ctx.strokeStyle = '#999999';
+                ctx.lineWidth = 0.8;
+                ctx.stroke();
+                y += 12;
+
+                // No & Tanggal
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'top';
+                ctx.font = '500 11px "Inter", sans-serif';
+                ctx.fillStyle = '#000000';
+                ctx.fillText('No.0-1', left, y);
+
+                ctx.textAlign = 'right';
+                ctx.fillText(getDateOnly(), right, y);
+                y += 16;
+
+                ctx.textAlign = 'left';
+                ctx.fillText('Kasir : rayy', left, y);
+                ctx.textAlign = 'right';
+                ctx.fillText(getTimeOnly(), right, y);
+                y += 22;
+
+                // Nama Pembeli
+                ctx.textAlign = 'left';
+                ctx.font = '700 14px "Inter", sans-serif';
+                ctx.fillStyle = '#000000';
+                ctx.fillText(nama || 'Pelanggan', left, y);
+                y += 22;
+
+                // Daftar Barang
+                ctx.font = '500 11px "Inter", sans-serif';
+                ctx.fillStyle = '#000000';
+                const lines = barangText ? barangText.split('\n') : ['-'];
+                for (let i = 0; i < Math.min(lines.length, 8); i++) {
+                    const line = lines[i].trim();
+                    if (line) {
+                        ctx.fillText(line, left, y);
+                        y += 18;
+                    }
+                }
+
+                // Total QTY
+                ctx.font = '500 11px "Inter", sans-serif';
+                ctx.fillStyle = '#000000';
+                const qty = barangText ? (barangText.match(/\d+/g) || []).reduce((a, b) => a + parseInt(b), 0) : 0;
+                ctx.fillText(`Total QTY : ${qty || 0}`, left, y);
+                y += 22;
+
+                // Garis
+                ctx.beginPath();
+                ctx.moveTo(16, y);
+                ctx.lineTo(w - 16, y);
+                ctx.strokeStyle = '#999999';
+                ctx.lineWidth = 0.8;
+                ctx.stroke();
+                y += 14;
+
+                // Total & Pembayaran
+                const totalNum = parseFloat(total) || 0;
+                const bayarNum = parseFloat(bayar) || 0;
+                const kembali = bayarNum - totalNum;
+
+                ctx.font = '600 13px "Inter", sans-serif';
+                ctx.fillStyle = '#000000';
+                ctx.textAlign = 'left';
+                ctx.fillText('Sub Total', left, y);
+                ctx.textAlign = 'right';
+                ctx.fillText(`Rp ${totalNum.toLocaleString('id-ID')}`, right, y);
+                y += 20;
+
+                ctx.font = '700 15px "Inter", sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#000000';
+                ctx.fillText('Total', left, y);
+                ctx.textAlign = 'right';
+                ctx.fillText(`Rp ${totalNum.toLocaleString('id-ID')}`, right, y);
+                y += 22;
+
+                ctx.font = '600 13px "Inter", sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#000000';
+                ctx.fillText('Bayar (Transfer)', left, y);
+                ctx.textAlign = 'right';
+                ctx.fillText(`Rp ${bayarNum.toLocaleString('id-ID')}`, right, y);
+                y += 20;
+
+                ctx.font = '600 13px "Inter", sans-serif';
+                ctx.fillStyle = '#000000';
+                ctx.textAlign = 'left';
+                ctx.fillText('Kembali', left, y);
+                ctx.textAlign = 'right';
+                ctx.fillText(`Rp ${kembali.toLocaleString('id-ID')}`, right, y);
+                y += 28;
+
+                // Footer
+                ctx.textAlign = 'center';
+                ctx.font = '600 13px "Inter", sans-serif';
+                ctx.fillStyle = '#000000';
+                ctx.fillText('Terima kasih telah berbelanja', w / 2, y);
+                y += 22;
+
+                ctx.font = '400 10px "Inter", sans-serif';
+                ctx.fillStyle = '#333333';
+                ctx.fillText('di toko kami', w / 2, y);
+                y += 20;
+
+                // Watermark
+                ctx.font = '400 8px "Inter", sans-serif';
+                ctx.fillStyle = '#888888';
+                ctx.textAlign = 'center';
+                ctx.fillText('Rayy Store © 2026', w / 2, h - 14);
+            }
+
+            function refreshStruk() {
+                const nama = namaInput.value.trim() || 'Pelanggan';
+                const barang = barangInput.value.trim() || '1. Produk 1 x Rp 10.000';
+                const total = parseFloat(totalInput.value) || 0;
+                const bayar = parseFloat(bayarInput.value) || 0;
+                updateDateTimeDisplay();
+
+                if (logoLoaded) {
+                    drawStruk(nama, barang, total, bayar);
+                } else {
+                    loadLogo(function() {
+                        drawStruk(nama, barang, total, bayar);
+                    });
+                }
+            }
+
+            function downloadStruk() {
+                const link = document.createElement('a');
+                link.download = `struk_rayy_${new Date().toISOString().slice(0, 10)}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            }
+
+            generateBtn.addEventListener('click', refreshStruk);
+            downloadBtn.addEventListener('click', downloadStruk);
+
+            setInterval(() => {
+                tanggalDisplay.value = getCurrentDateTime();
+            }, 1000);
+
+            (function init() {
+                const now = getCurrentDateTime();
+                tanggalDisplay.value = now;
+                const nama = namaInput.value.trim() || 'Pelanggan';
+                const barang = barangInput.value.trim() || '1. Produk 1 x Rp 10.000';
+                const total = parseFloat(totalInput.value) || 0;
+                const bayar = parseFloat(bayarInput.value) || 0;
+                loadLogo(function() {
+                    drawStruk(nama, barang, total, bayar);
+                });
+            })();
+
+            // Polyfill roundRect
+            if (!CanvasRenderingContext2D.prototype.roundRect) {
+                CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, radii) {
+                    const r = typeof radii === 'number' ? radii : (radii || 0);
+                    this.moveTo(x + r, y);
+                    this.lineTo(x + w - r, y);
+                    this.quadraticCurveTo(x + w, y, x + w, y + r);
+                    this.lineTo(x + w, y + h - r);
+                    this.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+                    this.lineTo(x + r, y + h);
+                    this.quadraticCurveTo(x, y + h, x, y + h - r);
+                    this.lineTo(x, y + r);
+                    this.quadraticCurveTo(x, y, x + r, y);
+                    return this;
+                };
+            }
+        })();
+
+        // ================================================================
+        // TEKS GENERATOR
+        // ================================================================
+        (function() {
+            const teksNama = document.getElementById('teksNama');
+            const teksProduk = document.getElementById('teksProduk');
+            const teksTotal = document.getElementById('teksTotal');
+            const teksMetode = document.getElementById('teksMetode');
+            const teksTrxId = document.getElementById('teksTrxId');
+            const teksLink = document.getElementById('teksLink');
+            const teksTanggal = document.getElementById('teksTanggal');
+            const teksGenerateBtn = document.getElementById('teksGenerateBtn');
+            const teksPanel = document.getElementById('teksTemplatesPanel');
+
+            const adminWA = '6285794545996';
+            const storeLink = 'https://rayy.tokonet.cloud';
+
+            function getTeksDateTime() {
+                const now = new Date();
+                const d = String(now.getDate()).padStart(2, '0');
+                const m = String(now.getMonth() + 1).padStart(2, '0');
+                const y = now.getFullYear();
+                const jam = String(now.getHours()).padStart(2, '0');
+                const min = String(now.getMinutes()).padStart(2, '0');
+                return `${d}/${m}/${y} ${jam}:${min}`;
+            }
+
+            function updateTeksTime() {
+                teksTanggal.value = getTeksDateTime();
+            }
+            setInterval(updateTeksTime, 1000);
+            updateTeksTime();
+
+            function getTeksData() {
+                return {
+                    buyerName: teksNama.value.trim() || 'Customer',
+                    product: teksProduk.value.trim() || 'Produk Digital',
+                    total: teksTotal.value.trim() || '0',
+                    method: teksMetode.value || 'QRIS',
+                    transactionId: teksTrxId.value.trim() || 'TRX-' + Date.now(),
+                    proofLink: teksLink.value.trim() || storeLink,
+                    date: teksTanggal.value || getTeksDateTime(),
+                    storeLink: storeLink,
+                    adminWA: adminWA
+                };
+            }
+
+            const teksTemplates = [
+                { name: "🍓 Stroberi Manis", icon: "fa-fruit-strawberry",
+                    generate: (d) => `🍓🍓🍓 *PESANAN SELESAI* 🍓🍓🍓\n╔════════════════════════════════╗\n║  🍓✨ *STROBERI MANIS* ✨🍓     ║\n╠════════════════════════════════╣\n║  🍓 Nama    : ${d.buyerName}\n║  🍓 Produk  : ${d.product}\n║  🍓 Total   : Rp ${d.total}\n║  🍓 Metode  : ${d.method}\n║  🍓 ID      : ${d.transactionId}\n║  🍓 Tanggal : ${d.date}\n╠════════════════════════════════╣\n║  🔗 Link: ${d.proofLink}\n╚════════════════════════════════╝\n🍓🍓🍓 *SEGAR SEPERTI STROBERI* 🍓🍓🍓\n📞 wa.me/${d.adminWA}` },
+
+                { name: "😺 Kucing Lucu", icon: "fa-cat",
+                    generate: (d) => `╭──────────────────────────╮\n│  😺 *PESANAN SELESAI* 😺  │\n│     Meowww ~              │\n├──────────────────────────┤\n│  😺 Nama    : ${d.buyerName}\n│  😺 Produk  : ${d.product}\n│  😺 Total   : Rp ${d.total}\n│  😺 Metode  : ${d.method}\n│  😺 ID      : ${d.transactionId}\n│  😺 Tanggal : ${d.date}\n│  😺 Link    : ${d.proofLink}\n├──────────────────────────┤\n│  😺 Terima kasih nyaann ~ │\n│  😺 Happy shopping!       │\n╰──────────────────────────╯\n📞 wa.me/${d.adminWA}` },
+
+                { name: "⭐ Bintang Bersinar", icon: "fa-star",
+                    generate: (d) => `✨✨✨ *BINTANG BERSINAR* ✨✨✨\n\n🌟 ${d.buyerName}, pesananmu bersinar terang! 🌟\n\n📦 ${d.product}\n💰 Rp ${d.total}\n💳 ${d.method}\n🔢 ${d.transactionId}\n📅 ${d.date}\n\n🔗 ${d.proofLink}\n\n✨ *Bintang 5 untuk kamu!* ✨\n📞 wa.me/${d.adminWA}` },
+
+                { name: "📋 Standar Profesional", icon: "fa-clipboard-list",
+                    generate: (d) => `✅ *PESANAN SELESAI* ✅\n──────────────────────────\n👤 *Nama Pembeli:* ${d.buyerName}\n🛒 *Produk:* ${d.product}\n💰 *Total Bayar:* Rp ${d.total}\n💳 *Metode:* ${d.method}\n🔢 *ID Transaksi:* ${d.transactionId}\n📅 *Tanggal:* ${d.date}\n──────────────────────────\n🔗 *Link Akses:*\n${d.proofLink}\n\n📌 *Catatan:*\nTerima kasih telah berbelanja di Rayy Store!\nBarang akan segera diproses.\n\n──────────────────────────\n📞 *Kontak Admin:* wa.me/${d.adminWA}` },
+
+                { name: "🎉 Meriah & Happy", icon: "fa-party-horn",
+                    generate: (d) => `🎉 *SELAMAT! PESANAN ANDA SELESAI* 🎉\n\n╭──────────────────────────╮\n│ ✨ *DETAIL PESANAN* ✨    │\n╰──────────────────────────╯\n\n👤 *Nama:* ${d.buyerName}\n📦 *Produk:* ${d.product}\n💰 *Total:* Rp ${d.total}\n💳 *Bayar via:* ${d.method}\n🔢 *ID Transaksi:* ${d.transactionId}\n📆 *Tanggal:* ${d.date}\n\n╭──────────────────────────╮\n│ 🔗 *Link Akses*          │\n╰──────────────────────────╯\n${d.proofLink}\n\n✨ *Terima kasih sudah berbelanja di Rayy Store!*\n\n──────────────────────────\n📞 *Ada kendala? Hubungi admin:* wa.me/${d.adminWA}` },
+
+                { name: "💎 Premium / Elegan", icon: "fa-gem",
+                    generate: (d) => `╔════════════════════════════════╗\n║      ✅ ORDER COMPLETED      ║\n╚════════════════════════════════╝\n\n◈ ──────────────────────── ◈\n  ✦ *Customer:* ${d.buyerName}\n  ✦ *Product:* ${d.product}\n  ✦ *Amount:* Rp ${d.total}\n  ✦ *Payment:* ${d.method}\n  ✦ *Transaction ID:* ${d.transactionId}\n  ✦ *Date:* ${d.date}\n◈ ──────────────────────── ◈\n\n🔗 *Access Link:*\n${d.proofLink}\n\n◈ ──────────────────────── ◈\n    Thank you for shopping at\n        ★ RAYY STORE ★\n◈ ──────────────────────── ◈\n\n📞 Contact: wa.me/${d.adminWA}` },
+
+                { name: "🔥 Simple & Cepat", icon: "fa-bolt",
+                    generate: (d) => `✅ ORDER DONE ✅\n\n👤 ${d.buyerName}\n📦 ${d.product}\n💰 Rp ${d.total}\n💳 ${d.method}\n🔢 ${d.transactionId}\n📅 ${d.date}\n\n🔗 ${d.proofLink}\n\nTerima kasih! 🙏\nwa.me/${d.adminWA}` },
+
+                { name: "📦 Box Style", icon: "fa-box",
+                    generate: (d) => `┌──────────────────────────┐\n│      ✅ PESANAN SELESAI    │\n├──────────────────────────┤\n│ 👤 Nama      : ${d.buyerName}\n│ 📦 Produk    : ${d.product}\n│ 💰 Total     : Rp ${d.total}\n│ 💳 Metode    : ${d.method}\n│ 🔢 ID        : ${d.transactionId}\n│ 📅 Tanggal   : ${d.date}\n├──────────────────────────┤\n│ 🔗 Link: ${d.proofLink}\n├──────────────────────────┤\n│ Terima kasih telah berbelanja! │\n│ Rayy Store                     │\n└──────────────────────────┘\n📞 wa.me/${d.adminWA}` },
+
+                { name: "📱 Minimalis Mobile", icon: "fa-mobile-alt",
+                    generate: (d) => `✅ ORDER #${d.transactionId.slice(-6)}\n👤 ${d.buyerName}\n📦 ${d.product}\n💰 Rp ${d.total}\n💳 ${d.method}\n📅 ${d.date}\n🔗 ${d.proofLink}\n────────────────────\nTerima kasih! 🙏\nwa.me/${d.adminWA}` },
+
+                { name: "💬 Friendly / Ramah", icon: "fa-heart",
+                    generate: (d) => `Hai ${d.buyerName}! 👋\n\nPesanan kamu sudah selesai, yaa! 🎉\n\n📦 *Produk:* ${d.product}\n💰 *Total:* Rp ${d.total}\n💳 *Metode Bayar:* ${d.method}\n🔢 *ID Transaksi:* ${d.transactionId}\n📅 *Tanggal:* ${d.date}\n\n🔗 *Link aksesnya di sini:*\n${d.proofLink}\n\n────────────────────\nTerima kasih sudah berbelanja di Rayy Store! ❤️\n\nAda kendala? Chat admin aja ya 😊\n📞 wa.me/${d.adminWA}` }
+            ];
+
+            function generateAllTemplates() {
+                const data = getTeksData();
+                teksPanel.innerHTML = '';
+                teksTemplates.forEach((template, idx) => {
+                    const text = template.generate(data);
+                    const card = document.createElement('div');
+                    card.className = 'template-card';
+                    card.style.animation = `fadeInUp 0.2s ease ${idx * 0.02}s both`;
+                    card.innerHTML = `
+                        <div class="template-header">
+                            <div class="template-name"><i class="fas ${template.icon}"></i> ${template.name}</div>
+                            <button class="copy-btn" data-text="${escapeHtml(text)}"><i class="fas fa-copy"></i> Salin</button>
+                        </div>
+                        <div class="template-content">
+                            <div class="template-text">${escapeHtml(text)}</div>
+                        </div>
+                    `;
+                    teksPanel.appendChild(card);
+                });
+
+                document.querySelectorAll('#teksTemplatesPanel .copy-btn').forEach(btn => {
+                    btn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        const raw = this.getAttribute('data-text');
+                        const decoded = raw.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+                        copyToClipboard(decoded);
+                    });
+                });
+            }
+
+            function escapeHtml(text) {
+                if (!text) return '';
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+
+            function copyToClipboard(text) {
+                if (navigator.clipboard && window.isSecureContext) {
+                    navigator.clipboard.writeText(text).then(() => showToast('✅ Teks berhasil disalin!', 'success'))
+                        .catch(() => fallbackCopy(text));
+                } else {
+                    fallbackCopy(text);
+                }
+            }
+
+            function fallbackCopy(text) {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.top = '-9999px';
+                document.body.appendChild(ta);
+                ta.select();
+                let success = false;
+                try { success = document.execCommand('copy'); } catch (e) { console.error(e); }
+                document.body.removeChild(ta);
+                showToast(success ? '✅ Teks berhasil disalin!' : '❌ Gagal menyalin teks', success ? 'success' : 'error');
+            }
+
+            function showToast(msg, type) {
+                const toast = document.createElement('div');
+                toast.className = 'toast' + (type === 'error' ? ' error' : '');
+                toast.innerHTML = msg;
+                document.body.appendChild(toast);
+                setTimeout(() => {
+                    toast.style.animation = 'slideOut 0.3s ease';
+                    setTimeout(() => toast.remove(), 300);
+                }, 3000);
+            }
+
+            teksGenerateBtn.addEventListener('click', generateAllTemplates);
+
+            // Auto generate on input change
+            ['teksNama', 'teksProduk', 'teksTotal', 'teksMetode', 'teksTrxId', 'teksLink'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.addEventListener('input', generateAllTemplates);
+                    el.addEventListener('change', generateAllTemplates);
+                }
+            });
+
+            // Initial generate
+            setTimeout(generateAllTemplates, 300);
+
+            // Expose for debugging
+            window.generateAllTemplates = generateAllTemplates;
+        })();
+    </script>
+
+</body>
+</html>
